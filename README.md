@@ -16,4 +16,6 @@ Controls: W/Up drive, A/D steer, SPACE dump anchor, L ledger, M mute.
 Entry for the make.fun kart racer bounty:
 https://make.fun/bounty/best-kart-racer-game-20261222-1600
 
-![make.fun](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)
+[![make.fun competition](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
+[![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/AkmalJ/tiltdeck/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
+[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/AkmalJ/tiltdeck/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
