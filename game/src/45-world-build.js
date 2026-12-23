@@ -17,10 +17,26 @@ function buildWorld(){
   buildHarbourDensity(N,W,rng,gantry);
   buildBiomeProps(N,W);
   buildBiomeWater(N,W);
-  buildLandmark();buildChartTable(); /* v13 bespoke landmark + chart table */
-  buildLedgerBoard();buildBiomeGeography(); /* v14 modelled ledger board + shore geography */
+  buildLandmark();
+  /* v24 atlas clarity: chart table + modelled ledger board build into
+     their OWN mesh (atlasMesh), drawn everywhere EXCEPT ledger view —
+     shot 3 shows ONE atlas (the DOM panel), never the same 12 circuit
+     names twice. Geometry/order otherwise identical, so race/slide/end
+     frames are unchanged. */
+  const keepVerts=verts;verts=[];
+  buildChartTable();buildLedgerBoard();
+  if(atlasMesh)gl.deleteBuffer(atlasMesh.buf);
+  atlasMesh=upload();verts=keepVerts;
+  /* v25: atlas frame (59) in its own mesh, drawn ONLY in ledger view as
+     the physical border around the single DOM panel — no names/data */
+  const keepVerts2=verts;verts=[];
+  buildAtlasFrame();
+  if(frameMesh)gl.deleteBuffer(frameMesh.buf);
+  frameMesh=upload();verts=keepVerts2;
+  buildBiomeGeography(); /* shore geography stays in the deck mesh */
   buildHandbuiltShoreworks(); /* v16 authored per-biome shoreworks (53) */
   buildCutGates(W);
+  buildWeatherSignage(W,gantry); /* v20 named weather/mood stations + modelled FINISH */
   trackMesh=upload();
   buildSea(rng);
   buildSky();

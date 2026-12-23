@@ -51,14 +51,28 @@ function buildTrackDeck(N,W){const B=biome();
     const last=DECK_TIERS[DECK_TIERS.length-1];
     ribbon(side*(W+last.off1),side*(W+last.off1+1.8),last.y-2.3,0x9fe0f0,"foam",2.4);
   }
-  /* terrace planting: flower beds + shrubs + lamps along both rims */
+  /* terrace planting: flower beds + shrubs + lamps along both rims.
+     v21 sculpting: canopies are noise-displaced puff clusters on
+     tapered trunks (was one smooth blob on a box), flower beds are
+     rounded sculpt hedges, lamps get a cap + collar — the foreground
+     planting in shots 2-3 stops reading as lollipop primitives.
+     rng consumption unchanged (one call, flower beds only). */
   const rng=(seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;})(S.circuit*977+13);
   for(let i=0;i<168;i++){const s=i/168*trackLen,side=i%2?1:-1;
     const p=trackAt(s,side*(W+2.1+(i%3)*2.4)),y=deckY(2.1+(i%3)*2.4);
-    if(i%4===0){box(p.x,y+0.35,p.z,1.5,0.7,1.5,[0xff5a7a,0xffd23a,0xff8c1a,0xc77dff][i%4],"leaf",rng()*3);}
-    else if(i%4===1){blob(p.x,y+0.85,p.z,0.85,0xffffff,"leaf");box(p.x,y+0.25,p.z,0.3,0.6,0.3,0x7a4a22,"wood");}
-    else if(i%4===2){box(p.x,y+0.3,p.z,1.9,0.6,0.9,0xffe08a,"stone",p.heading);}
-    else{box(p.x,y+1.5,p.z,0.24,3.0,0.24,0x173a4a);blob(p.x,y+3.3,p.z,0.55,0xffd23a);}}
+    if(i%4===0){sculpt(p.x,y+0.38,p.z,0.82,0.42,0.82,[0xff5a7a,0xffd23a,0xff8c1a,0xc77dff][i%4],"leaf",12,0.6,rng()*3);
+      ellip(p.x,y+0.82,p.z,0.30,0.20,0.30,0xffffff,9,"leaf");}
+    else if(i%4===1){
+      tube([p.x,y-0.2,p.z],[p.x+Math.sin(i*2.7)*0.18,y+1.05,p.z],0.20,0.12,0x7a4a22,8,"wood");
+      puff(p.x,y+1.55,p.z,0.92,0.82,0.92,0xffffff,i*3+1,0.16,11,"leaf");
+      puff(p.x+0.55,y+1.15,p.z+0.30,0.55,0.48,0.55,0xe8fff0,i*5+2,0.16,10,"leaf");
+      puff(p.x-0.50,y+1.95,p.z-0.25,0.48,0.44,0.48,0xffffff,i*7+3,0.15,10,"leaf");}
+    else if(i%4===2){box(p.x,y+0.3,p.z,1.9,0.6,0.9,0xffe08a,"stone",p.heading);
+      sculpt(p.x,y+0.68,p.z,0.80,0.22,0.38,0x35c965,"leaf",11,0.6,p.heading);}
+    else{tube([p.x,y,p.z],[p.x,y+3.0,p.z],0.13,0.09,0x173a4a,8);
+      torusS(p.x,y+2.92,p.z,0.30,0.06,0xe0aa3e,"xz",12,6);
+      ellip(p.x,y+3.32,p.z,0.46,0.52,0.46,0xffd76e,11);
+      cone(p.x,y+3.78,p.z,0.62,0.44,0xc23a2e,10,"roof");}}
   /* support pillars down to the sea */
   for(let i=0;i<48;i++){const s=i/48*trackLen;
     for(const side of[-1,1]){const p=trackAt(s,side*(W+5.2));

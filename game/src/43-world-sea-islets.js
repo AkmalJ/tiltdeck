@@ -6,7 +6,26 @@
 "use strict";
 function buildSea(rng){const B=biome(),G=B.geo;
   verts=[];
-  quad([-460,-8.6,-460],[460,-8.6,-460],[460,-8.6,460],[-460,-8.6,460],[0,1,0],B.water,"water",30,30);
+  /* v26 (Akmal: air cuma biru flat, timbulkan): the sea was ONE flat
+     quad with the water tile stretched over 920 units. Now a 56x56
+     vertex-wave grid (~18.8k verts, <1% of the scene): sine swell
+     height, per-cell normal from the wave gradient, crest cells
+     lighter turquoise / trough cells deeper teal, water tile repeated
+     per cell so the ripple pattern reads at 720p. */
+  const WN=56,WS=920/WN,waveH=(x,z)=>-8.6+Math.sin(x*0.055+z*0.021)*0.42
+    +Math.sin(z*0.073-x*0.017)*0.34+Math.sin((x+z)*0.11)*0.16;
+  const shade=(col,f)=>{const r=Math.min(255,((col>>16)&255)*f),
+    g=Math.min(255,((col>>8)&255)*f),b=Math.min(255,(col&255)*f);
+    return (r<<16)|(g<<8)|b;};
+  for(let i=0;i<WN;i++)for(let j=0;j<WN;j++){
+    const x0=-460+i*WS,z0=-460+j*WS,x1=x0+WS,z1=z0+WS;
+    const h00=waveH(x0,z0),h10=waveH(x1,z0),h11=waveH(x1,z1),h01=waveH(x0,z1);
+    const hc=(h00+h10+h11+h01)/4;
+    let nx=-((h10+h11)-(h00+h01))/(2*WS)*6,nz=-((h01+h11)-(h00+h10))/(2*WS)*6;
+    const nm=Math.hypot(nx,1,nz);
+    quad([x0,h00,z0],[x1,h10,z0],[x1,h11,z1],[x0,h01,z1],
+      [nx/nm,1/nm,nz/nm],shade(B.water,0.72+Math.max(0,Math.min(1,(hc+9.3)/1.4))*0.55),
+      "water",1,1);}
   buildAuthoredBase(); /* v17 authored base geography (54) */
   buildAuthoredSea();  /* v18 authored traffic (57) replaces the i*step loops */
   for(let i=0;i<90;i++){const a=rng()*6.283,r=88+rng()*230;    /* foam patches on the sea */

@@ -42,11 +42,11 @@ background:
  linear-gradient(160deg,rgba(3,70,72,.94),rgba(5,44,78,.94));
 box-shadow:0 4px 0 rgba(6,40,40,.4),inset 0 0 0 1px rgba(255,201,58,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 #topbar{top:10px;left:10px;right:10px;height:64px;display:flex;align-items:center;gap:12px;z-index:6;padding:6px 18px}
-#headline{font-size:34px;font-weight:900;letter-spacing:1px;color:#ffd23a;text-shadow:2px 2px 0 #c23a1e,4px 4px 0 rgba(0,0,0,.25);white-space:nowrap;line-height:1}
-#tagline{font-size:14.5px;font-weight:700;color:#aef0d8;white-space:nowrap;margin-top:3px}
+#headline{font-size:36px;font-weight:900;letter-spacing:1px;color:#ffd23a;text-shadow:2px 2px 0 #c23a1e,4px 4px 0 rgba(0,0,0,.25);white-space:nowrap;line-height:1}
+#tagline{font-size:15.5px;font-weight:700;color:#aef0d8;white-space:nowrap;margin-top:3px}
 .topstat{margin-left:auto;text-align:center;min-width:90px}
-.topstat b{display:block;font-size:27px;color:#fff;line-height:1.05}
-.topstat span{font-size:12.5px;letter-spacing:1.2px;color:#ffc93a;font-weight:700}
+.topstat b{display:block;font-size:24px;color:#fff;line-height:1.05}
+.topstat span{font-size:13px;letter-spacing:1.2px;color:#ffc93a;font-weight:700}
 #left{top:84px;left:10px;width:244px;z-index:6}
 #right{top:84px;right:10px;width:252px;z-index:6}
 h3{font-size:14.5px;letter-spacing:1.6px;color:#ffc93a;margin-bottom:5px}
@@ -54,7 +54,7 @@ h3{font-size:14.5px;letter-spacing:1.6px;color:#ffc93a;margin-bottom:5px}
 .row em{font-style:normal;color:#8fe3ff;text-align:right}
 .meter{height:12px;background:#0d3a44;border:1px solid #8fe3ff;border-radius:6px;overflow:hidden;margin:3px 0 1px}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#2ee66b,#ffd23a,#ff5a3a)}
-.scale{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#aef0d8;line-height:1.35;margin-bottom:3px}
+.scale{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#aef0d8;line-height:1.35;margin-bottom:3px}
 .scale b{color:#ffc93a;letter-spacing:.6px}
 /* centre-zero bidirectional tilt meter: port fills left, starboard fills right */
 #tiltmeter{position:relative;height:14px;background:#0d3a44;border:1px solid #8fe3ff;border-radius:7px;overflow:hidden;margin:3px 0 1px}
@@ -64,18 +64,23 @@ h3{font-size:14.5px;letter-spacing:1.6px;color:#ffc93a;margin-bottom:5px}
  transparent calc(75% - 1px),rgba(255,248,231,.45) 75%,transparent calc(75% + 1px))}
 #tiltfill{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ff5a3a,#ffd23a)}
 #kinds{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.kindchip{font-size:12px;font-weight:900;letter-spacing:.4px;color:#40260a;background:linear-gradient(180deg,#ffd76e,#e0aa3e);
-border:1px solid #8a5a14;border-radius:6px;padding:1px 6px;line-height:1.5}
-#choice{margin-top:7px;border-top:2px dashed #ffc93a;padding-top:6px}
-.opt{font-size:14px;line-height:1.35;font-weight:700;background:rgba(255,201,58,.16);border:1px solid #ffc93a;border-radius:8px;padding:5px 7px;margin:5px 0}
+.kindchip{font-size:13px;font-weight:900;letter-spacing:.4px;color:#40260a;background:linear-gradient(180deg,#ffd76e,#e0aa3e);
+border:1px solid #8a5a14;border-radius:6px;padding:1px 4px;line-height:1.5;letter-spacing:0}
+/* v24 hierarchy: KEEP-vs-DUMP is the clear third read in shot 1 — gold
+   field + heavier border lifts it out of the subordinate ballast rows */
+#choice{margin-top:7px;border:2px solid #ffc93a;border-radius:10px;padding:6px 7px 7px;
+background:linear-gradient(165deg,rgba(255,201,58,.20),rgba(255,201,58,.07));
+box-shadow:inset 0 0 0 1px rgba(255,233,168,.45)}
+#choice h3{font-size:16px;color:#ffd23a}
+.opt{font-size:13.5px;line-height:1.35;letter-spacing:-.2px;font-weight:700;background:rgba(255,201,58,.16);border:1px solid #ffc93a;border-radius:8px;padding:5px 7px;margin:5px 0}
 .opt b{color:#ffd23a;white-space:nowrap}
 .opttitle{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.opttitle span{color:#aef0d8;font-size:13px;white-space:nowrap}
+.opttitle span{color:#aef0d8;font-size:13.5px;white-space:nowrap}
 .optgrid{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px;margin-top:4px;text-align:center}
-.optgrid .ogh{font-size:12px;letter-spacing:1.2px;color:#ffc93a;font-weight:900;line-height:1.3}
+.optgrid .ogh{font-size:13px;letter-spacing:1.2px;color:#ffc93a;font-weight:900;line-height:1.3}
 .optgrid .ogv{font-size:14.5px;font-weight:900;color:#fff;background:rgba(5,44,78,.65);border:1px solid rgba(143,227,255,.55);
 border-radius:6px;padding:2px 1px;line-height:1.3;white-space:nowrap}
-.optgrid .ogv small{font-size:12px;font-weight:900}
+.optgrid .ogv small{font-size:13px;font-weight:900}
 .up{color:#2ee66b}.down{color:#ff8a5a}
 #strip{left:10px;right:10px;bottom:10px;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;
 font-size:13.5px;font-weight:700;letter-spacing:.2px;color:#e6fbff;white-space:nowrap;z-index:6;padding:4px 12px}
@@ -83,87 +88,83 @@ font-size:13.5px;font-weight:700;letter-spacing:.2px;color:#e6fbff;white-space:n
 #keys{bottom:52px;left:10px;font-size:13.5px;font-weight:700;z-index:6;padding:6px 18px}
 #livechip{bottom:52px;left:10px;font-size:14.5px;font-weight:900;z-index:6;padding:7px 18px;display:none}
 #livechip b{color:#ffd23a}
-#bigmsg{position:absolute;top:86px;left:50%;transform:translateX(-50%);font-size:36px;font-weight:900;color:#ffd23a;
+#bigmsg{position:absolute;top:84px;left:50%;transform:translateX(-50%);font-size:30px;font-weight:900;color:#ffd23a;
 text-shadow:2px 2px 0 #c23a1e;letter-spacing:1.5px;white-space:nowrap;z-index:5;
 background:rgba(3,50,58,.84);border:2px solid #e0aa3e;border-radius:999px;padding:5px 24px;
 box-shadow:0 4px 0 rgba(6,40,40,.4),inset 0 1px 0 rgba(255,255,255,.3)}
 #bigmsg:empty{display:none}
-/* v18: the atlas lives IN THE WORLD on the modelled ledger board
-   (texture chart + relief rings + raised lettering, src/21+22+49) as
-   ONE clean object on the right of the ledger shot; the DOM ledger is
-   a single left panel of clickable circuit cards (3 columns,
-   name/turns/cuts/par — biome/stars read off the board cells) with
-   crews+kinds consolidated below, body text never below 13.5px,
-   harbour/sea/sky negative space around the board (simplified per
-   Akmal 23 Dec: "atlas rame banget sederhanakan") */
-#ledger{position:absolute;top:88px;left:14px;width:484px;z-index:7;
+/* v25 ATLAS FRAME: ONE centred circuit-chooser panel (v24 clarity kept:
+   names once, 12 cards 4x3, one count footer) set into the modelled 3D
+   harbour frame (59: timber posts/rails, brass lip, crest, lanterns,
+   legs) — the board returns as frame only, never a second list. Panel
+   792px = 61.9% frame width, frame outer ~908px, world ~186px each side.
+   Card name 17px, stats 14px, biome 13.5px. */
+#ledger{position:absolute;top:112px;left:244px;width:792px;z-index:7;
 background:
  radial-gradient(circle at 14px 14px,#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
  radial-gradient(circle at calc(100% - 14px) 14px,#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
  radial-gradient(circle at 14px calc(100% - 14px),#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
  radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
  linear-gradient(165deg,rgba(3,70,72,.97),rgba(5,40,76,.97));
-border:4px solid #6a3d18;outline:3px solid #e0aa3e;outline-offset:-4px;border-radius:14px;
-padding:4px 9px 4px;
-box-shadow:0 10px 0 #4a2a10,0 20px 28px rgba(3,30,40,.55),inset 0 0 0 1px rgba(255,201,58,.35)}
-/* v18 simplify (Akmal: "atlas rame banget sederhanakan"): ONE DOM panel
-   only — no lists band under the board, so the modelled board reads as
-   one clean object with sea/sky negative space around it. Crews+kinds
-   consolidate inside the rail; weathers/moods name lists dropped
-   (their counts stay in the depth strip on every shot). */
-#endcard{position:absolute;top:92px;right:24px;width:600px;z-index:7;
+border:3px solid #6a3d18;border-radius:12px;
+padding:14px 16px 12px;
+box-shadow:0 8px 22px rgba(3,30,40,.5),inset 0 0 0 1px rgba(255,201,58,.35)}
+#endcard{position:absolute;top:84px;right:24px;width:600px;z-index:7;
 background:linear-gradient(165deg,rgba(3,70,72,.97),rgba(5,40,76,.97));border:3px solid #e0aa3e;border-radius:16px;
-padding:18px 22px;display:none;box-shadow:0 8px 0 rgba(6,40,40,.4),inset 0 0 0 1px rgba(255,201,58,.35)}
-#ledger h2{font-size:19px;line-height:1.08;color:#ffd23a;letter-spacing:.5px;text-shadow:2px 2px 0 #c23a1e}
-#endcard h2{font-size:38px;color:#ffd23a;letter-spacing:1px;text-shadow:2px 2px 0 #c23a1e}
-#endcard .sub{font-size:16px;font-weight:700;color:#aef0d8;margin:5px 0 12px;line-height:1.45}
-/* live cross-reference bar: the ledger echoes the race HUD's own numbers */
-.nowbar{font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif;font-size:13.5px;font-weight:700;line-height:1.25;color:#e6fbff;
-background:rgba(255,201,58,.16);border:1.5px solid #ffc93a;border-radius:9px;padding:2px 8px;margin:2px 0 3px}
-.nowbar b{color:#ffd23a}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
-.cell{background:linear-gradient(160deg,rgba(46,210,160,.26),rgba(46,140,210,.18));
-border:1.5px solid #3fae8a;border-radius:10px;padding:1px 4px 2px;font-weight:700;
-font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif}
-.cell.now{border:2.5px solid #ffd23a;background:linear-gradient(160deg,rgba(255,201,58,.30),rgba(46,210,160,.24));
-box-shadow:inset 0 0 0 1px rgba(255,233,168,.6)}
-.cellhead{display:flex;justify-content:space-between;align-items:center;gap:4px;line-height:1.08}
-.cellhead b{font-size:14px;letter-spacing:-.4px;color:#ffd23a;white-space:nowrap}
-.cellhead .stars{font-size:13.5px;color:#8fe3ff;white-space:nowrap}
-.nowbadge{font-size:13.5px;font-weight:900;color:#40260a;background:linear-gradient(180deg,#ffd76e,#ffc93a);
-border:1px solid #8a5a14;border-radius:6px;padding:1px 4px;white-space:nowrap}
-.cellbody{display:flex;gap:5px;align-items:center;margin-top:0}
-.cell svg{flex:0 0 45px}
-.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid #fff8e7;margin-right:6px;vertical-align:-1px}
-.biome{font-size:13.5px;letter-spacing:.3px;color:#aef0d8;line-height:1.28;white-space:nowrap}
-.cellstats{font-size:13.5px;line-height:1.15;color:#fff8e7;white-space:nowrap}
+padding:12px 20px;display:none;box-shadow:0 8px 0 rgba(6,40,40,.4),inset 0 0 0 1px rgba(255,201,58,.35)}
+#ledger h2{font-size:30px;line-height:1.08;text-align:center;color:#ffd23a;letter-spacing:1px;text-shadow:2px 2px 0 #c23a1e}
+#endcard h2{font-size:31px;white-space:nowrap;color:#ffd23a;letter-spacing:1px;text-shadow:2px 2px 0 #c23a1e}
+#endcard .sub{font-size:15px;font-weight:700;color:#aef0d8;margin:3px 0 6px;line-height:1.3;white-space:nowrap}
+.ledgersub{text-align:center;font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif;
+font-size:16.5px;font-weight:700;color:#aef0d8;margin:3px 0 10px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cell{position:relative;background:linear-gradient(160deg,rgba(46,210,160,.26),rgba(46,140,210,.18));
+border:1.5px solid #3fae8a;border-radius:12px;padding:7px 9px 8px;font-weight:700;cursor:pointer;
+font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif;
+transition:transform .12s,border-color .12s}
+.cell:hover{transform:translateY(-2px);border-color:#ffd23a}
+.cell.now{border:2.5px solid #ffd23a;background:linear-gradient(160deg,rgba(255,201,58,.34),rgba(46,210,160,.26));
+box-shadow:inset 0 0 0 1px rgba(255,233,168,.65)}
+.nowbadge{position:absolute;top:-10px;left:8px;font-size:13.5px;font-weight:900;color:#40260a;
+background:linear-gradient(180deg,#ffd76e,#ffc93a);border:1.5px solid #8a5a14;border-radius:999px;
+padding:1px 9px;white-space:nowrap;box-shadow:0 2px 0 rgba(6,40,40,.45)}
+.celltop{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
+.cellname{font-size:17px;line-height:1.12;letter-spacing:-.5px;color:#ffd23a;white-space:nowrap}
+.ringwrap{position:relative;flex:0 0 60px}
+.ringwrap svg{display:block}
+.cnum{position:absolute;top:-4px;right:0;width:22px;height:22px;border-radius:50%;
+background:linear-gradient(180deg,#ffd76e,#e0aa3e);border:1.5px solid #8a5a14;color:#40260a;
+font-size:14px;font-weight:900;text-align:center;line-height:20px}
+.cellrow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px}
+.biome{font-size:13.5px;letter-spacing:.2px;color:#aef0d8;line-height:1.25;white-space:nowrap}
+.stars{font-size:14px;color:#ffd23a;letter-spacing:1px;white-space:nowrap}
+.starempty{color:rgba(255,248,231,.42)}
+.cellstats{font-size:14px;line-height:1.25;color:#fff8e7;white-space:nowrap}
 .cellstats b{color:#ffd23a;font-size:14.5px}
-.cols{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.92fr);gap:10px;
-margin-top:4px;border-top:2px dashed rgba(255,201,58,.45);padding-top:4px}
-.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6px}
-#ledger li,#ledger h3{font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:-.8px}
-#ledger li{padding:0 1px}
-#ledger li .tag{padding:0 2px}
-.cols>*{min-width:0}.cell{min-width:0}
-#ledger h3{font-size:13.5px;margin-bottom:2px;letter-spacing:.6px;white-space:nowrap}
-.crewgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:5px}
-li{font-size:13.5px;font-weight:700;line-height:1.03;list-style:none;white-space:nowrap;
-padding:0 5px;border-radius:6px}
-li em{font-style:normal;color:#8fe3ff}
-li.hot{background:rgba(255,201,58,.22);box-shadow:inset 0 0 0 1px rgba(255,201,58,.65)}
-li .tag{font-size:13.5px;font-weight:900;color:#40260a;background:linear-gradient(180deg,#ffd76e,#ffc93a);
-border-radius:5px;padding:0 5px}
-li.note{white-space:normal;font-size:13.5px;line-height:1.32;color:#aef0d8;margin-top:3px}
-.ledgerfoot{padding-left:4px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:3px;
-border-top:2px dashed rgba(255,201,58,.6);padding-top:3px;font-size:13.5px;font-weight:700;color:#e6fbff}
+.ledgerfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;
+border-top:2px dashed rgba(255,201,58,.6);padding-top:8px;font-size:15px;font-weight:700;color:#e6fbff;
+font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif}
 .ledgerfoot b{color:#ffd23a}
-.ledgerfoot{font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif}
-.ledgerfoot button{margin-right:0;white-space:nowrap;padding:4px 9px;font-size:13.5px}
-.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin:10px 0}
-.telemetry .row{font-size:16px;border-bottom:1px dashed rgba(255,201,58,.45);padding-bottom:3px}
-.chain{font-size:26px;letter-spacing:5px;margin:8px 0}
-.tally{font-size:21px;letter-spacing:3px;color:#8fe3ff;font-weight:700}
-button{font:700 15px Verdana;background:#ffc93a;color:#40260a;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;margin-right:9px;box-shadow:0 3px 0 #b33a1e}
+.ledgerfoot button{margin-right:0;white-space:nowrap;padding:6px 14px;font-size:15px}
+.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;margin:4px 0 6px}
+.telemetry .row{font-size:14.5px;border-bottom:1px dashed rgba(255,201,58,.45);padding-bottom:3px}
+.chain{font-size:22px;letter-spacing:5px;margin:3px 0}
+.tally{font-size:18px;letter-spacing:3px;color:#8fe3ff;font-weight:700}
+/* v23: full 6-weather / 4-mood enumeration lives on the end card (not the
+   atlas Akmal asked to keep lega): every name with its real sim numbers —
+   grip % + lateral drift m/s (WEATHERS[2]*1.1 in the sim), swell deg/period
+   — current pair gold-highlighted, cross-referencing HUD/sign/ledger */
+.wxgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:6px 0 7px;
+font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif}
+.wxhead{grid-column:1/-1;font-size:13.5px;font-weight:900;letter-spacing:1.2px;color:#ffc93a;line-height:1.25}
+.wxchip{grid-column:span 4;font-size:13.5px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;
+color:#e6fbff;background:rgba(255,201,58,.10);border:1px solid rgba(143,227,255,.45);
+border-radius:6px;padding:1px 5px;line-height:1.35;text-align:center}
+.wxchip.mood{grid-column:span 3}
+.wxchip b{color:#8fe3ff}
+.wxchip.now{background:linear-gradient(180deg,#ffd76e,#ffc93a);color:#40260a;border-color:#fff3c4}
+.wxchip.now b{color:#7a2c10}
+button{font:700 15px Verdana;background:#ffc93a;color:#40260a;border:0;border-radius:9px;padding:7px 16px;cursor:pointer;margin-right:9px;box-shadow:0 3px 0 #b33a1e}
 .hidden{display:none!important}
 #stand{margin:2px 0 6px}
 .standrow{display:flex;justify-content:space-between;font-size:14px;line-height:1.42;font-weight:700;padding:0 5px;border-radius:6px}
@@ -172,7 +173,7 @@ button{font:700 15px Verdana;background:#ffc93a;color:#40260a;border:0;border-ra
 .standrow.you em{color:#7a2c10}
 #minimap{background:rgba(10,60,70,.55);border:1px solid #3fae8a;border-radius:10px;padding:3px 6px 2px}
 #minimap svg{display:block;width:100%}
-#mmlegend{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;color:#e6fbff;line-height:1.5;padding:1px 2px 2px}
+#mmlegend{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#e6fbff;line-height:1.5;padding:1px 2px 2px}
 #mmlegend .gold{color:#ffd23a}
 </style></head><body>
 <div id="stage">
@@ -215,6 +216,7 @@ button{font:700 15px Verdana;background:#ffc93a;color:#40260a;border:0;border-ra
   <div class="row"><span>Kart behind</span><em id="gapbehind">—</em></div>
   <div class="row"><span>Finish gantry</span><em id="tofinish">52 m ahead</em></div>
   <div class="row"><span>Weather</span><em id="weather">HARBOR GUSTS</em></div>
+  <div class="row"><span>Tilt mood</span><em id="tiltmood">HARBOUR ROCK</em></div>
   <h3 style="margin-top:7px">🏁 STANDINGS — LIVE</h3>
   <div id="stand"></div>
   <div id="minimap"></div>
@@ -254,6 +256,8 @@ button{font:700 15px Verdana;background:#ffc93a;color:#40260a;border:0;border-ra
 <script src="src/55-world-authored-town.js"></script>
 <script src="src/56-world-authored-terraces.js"></script>
 <script src="src/57-world-authored-sea.js"></script>
+<script src="src/58-world-weather-signage.js"></script>
+<script src="src/59-atlas-frame.js"></script>
 <script src="src/45-world-build.js"></script>
 <script src="src/50-anchor-shape.js"></script>
 <script src="src/51-kart-driver.js"></script>

@@ -51,14 +51,28 @@ float fill=max(dot(n,normalize(vec3(0.35,0.45,-0.8))),0.0)*0.36; /* bounce fill,
 float bounce=max(dot(n,normalize(vec3(0.2,-0.6,0.3))),0.0)*0.14; /* sea bounce from below */
 vec3 col=base*(amb+vec3(1.22,1.04,0.80)*wrap*1.02*sh+vec3(0.85,0.95,1.0)*fill
  +vec3(0.45,0.85,0.85)*bounce);
+/* v20 living-water sparkle: sun glints on the ripple field (sea only) */
+if(W.y<-8.0&&n.y>0.82){float glint=pow(max(dot(reflect(-L,n),V),0.0),90.0);
+ col+=vec3(1.0,0.92,0.70)*glint*0.85*sh;
+ /* v26 raised water: moving foam crest bands + deep-to-shallow grade
+    by wave height, so the surface reads as volume, not flat blue */
+ float crest=smoothstep(0.72,0.97,sin(W.x*0.16+W.z*0.07+time*1.4)*0.5
+   +sin(W.z*0.21-W.x*0.05-time*1.1)*0.5);
+ col=mix(col,vec3(0.92,0.99,1.0),crest*0.35);
+ col*=0.82+0.30*clamp((W.y+9.4)/1.6,0.0,1.0);}
 vec3 H=normalize(L+V);float ndh=max(dot(n,H),0.0);
 float spec=(pow(ndh,64.0)*0.40+pow(ndh,11.0)*0.10)*sh;       /* tight glint + broad sheen, shadowed */
 float rim=pow(1.0-max(dot(n,V),0.0),3.0)*(0.20+0.26*wrap);   /* sky rim separates silhouettes */
 col+=vec3(1.0,0.88,0.60)*spec+vec3(0.25,0.80,0.95)*rim;
 col*=0.84+0.16*clamp(n.y*0.5+0.5,0.0,1.0);                    /* gentle form AO on undersides */
 float lum=dot(col,vec3(0.299,0.587,0.114));
-col=mix(vec3(lum),col,1.22);                                  /* vivid, never kusam, not toy-bright */
+col=mix(vec3(lum),col,1.25);                                  /* v20 vivid +3pts, never kusam */
 col=(col-0.5)*1.04+0.5;
+/* v20 split-tone grade: teal harbour shadows, warm sun highlights —
+   separates deck/town/sea planes without touching DOF (radius stays
+   2.6px, Akmal blur complaint) or flattening the one motivated sun. */
+col+=vec3(-0.015,0.020,0.030)*(1.0-smoothstep(0.0,0.55,lum));
+col+=vec3(0.035,0.018,-0.020)*smoothstep(0.55,1.05,lum);
 float f=smoothstep(150.0,430.0,D);gl_FragColor=vec4(mix(col,fog,f),1.0);}`;
 function shader(t,s){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);return h;}
 function program(vs,fs){const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));
@@ -86,9 +100,14 @@ const postProg=program(
       2.2 -> 3.5, near deadband 0.38 -> 0.62, near ramp 1.9 -> 3.0,
       radius 6.5px -> 2.6px, mix cap 0.92 -> 0.55. Only the far
       background (islets/horizon, >3.2x focus) keeps a slight softness. */
-   float coc=dist>focus?clamp((dist-focus*3.2)/(focus*3.5),0.0,1.0)
-                       :clamp((focus-dist-focus*0.62)/(focus*3.0),0.0,1.0);
-   float r=coc*2.6;
+   /* v26 (Akmal: tekstur blur, FINISH ga kebaca + freeze): DOF OFF.
+      Radius 2.6px -> 0, mix cap 0.55 -> 0, deadband effectively the
+      whole scene; render() draws straight to canvas and skips this
+      FBO post pass entirely, so the gantry lettering and every
+      texture stay native-sharp and one full-screen pass is gone. */
+   float coc=dist>focus?clamp((dist-focus*99.0)/(focus*3.5),0.0,1.0)
+                       :clamp((focus-dist-focus*99.0)/(focus*3.0),0.0,1.0);
+   float r=coc*0.0;
    vec4 c=texture2D(colTex,UV);
    if(r>0.35){
     vec3 acc=c.rgb*hw(c.rgb);float w=hw(c.rgb);
@@ -100,7 +119,7 @@ const postProg=program(
       vec2 off=vec2(cos(a),sin(a))*rad;                /* px already aspect-corrects */
       vec4 s=texture2D(colTex,UV+off*px*r);
       float sw=hw(s.rgb);acc+=s.rgb*sw;w+=sw;}}
-    c.rgb=mix(c.rgb,acc/w,clamp(coc*0.85,0.0,0.55));}
+    c.rgb=mix(c.rgb,acc/w,clamp(coc*0.0,0.0,0.0));}
    gl_FragColor=c;}`);
 const quadBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -118,11 +137,10 @@ if(depthExt){
  shadowTex=makeTex(2048,2048,true);
  shadowFBO=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFBO);
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadowTex,0);
- shadowTex2=makeTex(2048,2048,true);                            /* far cascade */
+ shadowTex2=makeTex(1024,1024,true); /* v26: far cascade 2048->1024 (scenery shadow, soft anyway) */
  shadowFBO2=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFBO2);
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadowTex2,0);
- sceneCol=makeTex(cv.width,cv.height,false);sceneDep=makeTex(cv.width,cv.height,true);
- sceneFBO=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,sceneFBO);
- gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sceneCol,0);
- gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sceneDep,0);
+ /* v26: no scene colour/depth FBO at all — DOF is off, scene renders
+    straight to the canvas (sharp + one full-screen pass less). */
+ sceneCol=null;sceneDep=null;sceneFBO=null;
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);}

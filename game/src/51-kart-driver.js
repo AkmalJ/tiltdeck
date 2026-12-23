@@ -1,4 +1,4 @@
-/* 51-kart-driver.js — Kart + driver: hero and rivals from one builder (per-crew colours) — sculpted hull, helmet/visor/scarf, harness, tube arms on torus wheel, anchor rack, v8 suspension/brake/slat/canard/rain-light detail. */
+/* 51-kart-driver.js — Kart + driver: hero and rivals from one builder (per-crew colours) — sculpted hull, helmet/visor/scarf, harness, tube arms on torus wheel, anchor rack, v8 suspension/brake/slat/canard/rain-light detail, v21 sidepod numerals / rival plate initials, v23 camera-point sculpt pass. */
 "use strict";
 function kartMesh(color,anchors,hero,crewIdx=0){
   verts=[];
@@ -11,6 +11,12 @@ function kartMesh(color,anchors,hero,crewIdx=0){
   /* layered soft contact shadow: three discs, darkest under the kart */
   cyl(0,0.025,0,2.25,0.03,0x3d6a72,20);cyl(0,0.04,0,1.98,0.03,0x24525e,20);
   cyl(0,0.055,0,1.70,0.03,0x123c48,20);
+  if(hero){/* v24 hierarchy: gold deck ring + dark outline under the hero
+     only — the eye lands on YOUR kart + anchor stack first, rivals have
+     no ring. Ellipse hugs the kart footprint, tips with the deck. */
+    for(let i=0;i<30;i++){const a=i/30*6.283,b=(i+1)/30*6.283;
+      tube([Math.cos(a)*2.02,0.045,Math.sin(a)*3.14],[Math.cos(b)*2.02,0.045,Math.sin(b)*3.14],0.055,0.055,0x0d2a3a,6);
+      tube([Math.cos(a)*1.92,0.085,Math.sin(a)*3.02],[Math.cos(b)*1.92,0.085,Math.sin(b)*3.02],0.085,0.085,0xffc93a,7);}}
   sculpt(0,0.34,0,1.16,0.20,2.16,0x173a4a,"plain",14,0.55);    /* floor pan, bevelled */
   /* sculpted hull: tapered nose segments flowing into a rounded body */
   sculpt(0,0.72,-0.25,1.08,0.44,1.45,color,"plain",16,0.58);
@@ -152,5 +158,139 @@ function kartMesh(color,anchors,hero,crewIdx=0){
     ellip(mx+sx*0.42,topY+0.28,-1.70,0.07,0.07,0.07,0x46586a,8);}
   for(const sx of[-1,1])tube([sx*1.13,0.26,-2.05],[sx*1.13,0.26,2.05],
     0.045,0.045,stripe,7);                                       /* floor edge pinstripe */
+  /* ===== v20 sculpting: identity silhouettes + modelled lettering =====
+     Raised 7 on the number plate (texture word removed in 20) and a
+     raised kind-initial tag beside every racked anchor, so the ballast
+     stack reads by geometry from the chase cam, not print. */
+  raisedTextPlane("7",[0,0.86,-2.46],[-1,0,0],[0,1,0],0.64,0x173a4a,0.09);
+  anchors.forEach((kind,i)=>{
+    const y=1.42+i*1.04;
+    box(mx-0.82,y,-2.00,0.46,0.56,0.09,0xffd23a,"plain");
+    raisedTextPlane(ANCHOR_KINDS[kind][0][0],[mx-0.82,y,-2.07],
+      [-1,0,0],[0,1,0],0.38,0x173a4a,0.07);});
+  /* driver identity: hero gull-wing helmet fins + gold anchor crest on
+     the back panel; each rival crew a different helmet silhouette so
+     the grid reads as eight crews, not one kart recoloured. */
+  if(hero){
+    for(const sx of[-1,1]){ /* swept gull wings off the helmet */
+      sculpt(dx+sx*0.78,3.38,-0.78,0.52,0.10,0.30,0xffffff,"plain",11,0.55);
+      sculpt(dx+sx*1.18,3.52,-0.92,0.34,0.08,0.22,0xe63a2e,"plain",10,0.55);}
+    anchorShape(dx,2.30,-1.20,0.30,0xffd23a,0);}
+  else if(crewIdx===0){ /* MIRA THE KEEL — keel fin mohawk */
+    for(let k=0;k<5;k++)sculpt(dx,3.62-k*0.05,-1.05+k*0.24,0.09,0.30-k*0.03,0.16,0xe63a2e,"plain",9,0.55);}
+  else if(crewIdx===1){ /* OLD BRINE — captain brim + beard wedge */
+    cyl(dx,3.34,-0.60,0.92,0.10,0x173a4a,16);
+    sculpt(dx,2.62,0.10,0.34,0.42,0.20,0xe8e0d0,"plain",11,0.6);}
+  else if(crewIdx===2){ /* PIPPA GUST — twin gust buns */
+    for(const sx of[-1,1]){ellip(dx+sx*0.62,3.52,-0.60,0.30,0.30,0.30,0x1fae62,11);
+      torusS(dx+sx*0.62,3.52,-0.60,0.31,0.06,0xffd23a,"xy",13,6);}}
+  else if(crewIdx===3){ /* CAPTAIN SLACK — tall harbour top hat */
+    cyl(dx,3.78,-0.60,0.52,0.72,0x2b3440,14);cyl(dx,3.44,-0.60,0.84,0.09,0x2b3440,16);
+    torusS(dx,3.52,-0.60,0.53,0.07,0x9b59d0,"xz",15,6);}
+  else if(crewIdx===4){ /* ROOK HARBOR — rook crenellations */
+    for(let k=0;k<6;k++){const a=k/6*6.283;
+      box(dx+Math.cos(a)*0.52,3.66,-0.60+Math.sin(a)*0.52,0.26,0.34,0.26,0xff8c1a,"plain",a);}}
+  else if(crewIdx===5){ /* NANA TIDE — shawl cone + top bun */
+    cone(dx,2.86,-0.72,0.86,0.85,0xff5a7a,13,"plain");
+    ellip(dx,3.78,-0.60,0.28,0.28,0.28,0xe8e0d0,11);}
+  else{ /* SABLE WAKE — swept ear fins */
+    for(const sx of[-1,1])sculpt(dx+sx*0.66,3.52,-0.84,0.16,0.42,0.30,0x2b3440,"plain",10,0.55);}
+  /* mechanical density the chase cam can see: chain drive links along
+     the right flank, exhaust heat bands, tyre sidewall blocks, seat
+     stitching, jacket back seams, elbow pads, boot soles. */
+  for(let k=0;k<9;k++)torusS(1.42,0.58,-1.25+k*0.26,0.11,0.035,
+    k%2?0x9fb4c0:0x46586a,k%2?"xy":"zy",10,6);
+  for(const sx of[-0.74,0.74])for(let k=0;k<3;k++)
+    torusS(sx,0.80,-2.02-k*0.16,0.155,0.032,[0xe63a2e,0xff8c1a,0xffd23a][k],"xy",12,6);
+  for(const sx of[-1.22,1.22])for(const sz of[1.32,-1.32])
+    for(let k=0;k<8;k++){const a=k/8*6.283;
+      box(sx+Math.sign(sx)*0.34,0.62+Math.cos(a)*0.50,sz+Math.sin(a)*0.50,
+        0.07,0.16,0.10,0xfff3c4,"plain",0,a);}
+  for(let k=0;k<5;k++)tube([dx-0.40,1.95+k*0.16,-1.31],[dx+0.40,1.95+k*0.16,-1.31],
+    0.028,0.028,0xffd23a,6);
+  for(const sx of[-1,1]){
+    tube([dx+sx*0.18,2.62,-1.10],[dx+sx*0.30,1.98,-1.12],0.035,0.035,accent,6);
+    ellip(dx+sx*0.86,2.04,-0.22,0.20,0.20,0.20,0x173a4a,10);
+    box(dx+sx*0.40,1.06,1.02,0.36,0.09,0.66,0x0d2a3a,"plain");}
+  /* ===== v21 sculpting: identity lettering + driver/kart form =====
+     Raised numeral on both hero sidepods (reads in the slide shot's
+     side view), raised crew initial on every rival number plate (the
+     grid reads as named crews from behind, not recolours), and the
+     form detail the chase/side cameras actually see: jacket collar,
+     seat bolsters, glove cuffs, boot toe caps, visor frame, exhaust
+     cores, tyre sidewall rings, nose crest. */
+  if(hero){
+    for(const sx of[-1,1])
+      raisedTextPlane("7",[sx*1.50,0.70,-0.35],[0,0,-sx],[0,1,0],
+        0.52,0xffffff,0.08);
+    raisedTextPlane("TILTDECK",[0,1.82,-2.10],[-1,0,0],[0,0.62,0.78],
+      0.26,0x173a4a,0.06);              /* wing-top lettering, chase view */
+    anchorShape(0,1.02,2.02,0.30,0xffd23a,0); /* nose crest, hood ornament */
+  }else{
+    raisedTextPlane(CREWS[crewIdx%8][0][0],[0,0.86,-2.46],[-1,0,0],[0,1,0],
+      0.60,0xffffff,0.09);              /* crew initial on the plate */
+  }
+  torusS(dx,2.58,-0.60,0.40,0.13,accent,"xz",16,8);   /* jacket collar */
+  tube([dx,2.52,-0.08],[dx,1.86,-0.02],0.045,0.045,0x173a4a,7); /* zipper */
+  for(const sx of[-1,1]){
+    sculpt(dx+sx*0.62,1.30,-0.95,0.16,0.34,0.42,0x173a4a,"plain",11,0.6); /* seat bolster */
+    torusS(dx+sx*0.42,2.05,0.30,0.17,0.06,accent,"xy",12,7);              /* glove cuff */
+    sculpt(dx+sx*0.40,1.20,1.24,0.18,0.13,0.16,accent,"plain",10,0.6);    /* boot toe cap */
+    ellip(sx*0.74,0.82,-2.50,0.11,0.11,0.05,0x141a20,10);}                /* exhaust core */
+  for(let i=0;i<7;i++){const a=-0.95+i*0.32,a1=a+0.32;  /* visor frame arc */
+    tube([dx+Math.sin(a)*0.56,3.28,-0.60+Math.cos(a)*0.62],
+         [dx+Math.sin(a1)*0.56,3.28,-0.60+Math.cos(a1)*0.62],0.05,0.05,stripe,7);}
+  for(const sx of[-1.22,1.22])for(const sz of[1.32,-1.32])
+    torusS(sx+Math.sign(sx)*0.24,0.62,sz,0.52,0.045,accent,"zy",18,7); /* sidewall ring */
+  /* ===== v23 sculpting pass (camera points: hero/rival kart + driver,
+     anchor stack) — form the chase/side/end cameras actually see:
+     nose scoop, wing flaps, pod louvres, Gurney lip, brake ducts,
+     dash gauges, neck roll, epaulettes, cradle arms + pulley ropes.
+     Still procedural primitives/superellipsoids, no imported mesh. */
+  sculpt(0,0.88,1.92,0.34,0.20,0.42,color,"plain",12,0.6);      /* nose intake scoop */
+  ellip(0,0.86,2.24,0.24,0.13,0.10,0x0d2a3a,11);                /* scoop mouth */
+  sculpt(0,1.12,2.26,1.02,0.07,0.24,accent,"plain",12,0.55);    /* front wing flap */
+  for(const sx of[-1,1]){
+    sculpt(sx*1.06,1.38,2.42,0.07,0.16,0.30,color,"plain",10,0.55); /* endplate fin */
+    sculpt(sx*0.92,0.34,2.62,0.28,0.05,0.18,accent,"plain",10,0.55);/* splitter winglet */
+    for(let k=0;k<4;k++)                                        /* sidepod top louvres */
+      tube([sx*0.86,1.08,-0.88+k*0.34],[sx*1.34,1.02,-0.70+k*0.34],
+        0.045,0.045,0x173a4a,7);
+    sculpt(sx*1.02,0.62,0.82,0.20,0.26,0.34,0x173a4a,"plain",11,0.6);/* brake duct */
+    sculpt(sx*0.94,1.90,-2.14,0.07,0.20,0.34,accent,"plain",10,0.55);/* rear winglet */
+    ellip(dx+sx*0.64,2.70,-0.58,0.28,0.10,0.30,stripe,11);      /* epaulette */
+    sculpt(dx+sx*0.66,2.06,-0.02,0.15,0.13,0.30,accent,"plain",10,0.6);/* forearm guard */
+    ellip(dx+sx*0.44,1.44,0.30,0.19,0.16,0.19,0x173a4a,11);     /* knee pad */
+    sculpt(dx+sx*0.38,1.92,-1.24,0.14,0.30,0.16,accent,"plain",10,0.6);/* headrest wing */
+    ellip(dx+sx*0.46,2.02,0.46,0.11,0.17,0.11,0xe63a2e,10);}    /* wheel grip */
+  tube([-0.94,1.86,-2.26],[0.94,1.86,-2.26],0.045,0.045,accent,8);/* Gurney lip */
+  for(let k=0;k<5;k++)box(-0.72+k*0.36,0.34,-2.34,0.09,0.34,0.22,0x173a4a);/* diffuser strake */
+  sculpt(dx,1.80,0.28,0.42,0.16,0.14,0x173a4a,"plain",11,0.6);  /* dash pod */
+  for(let k=0;k<3;k++)ellip(dx-0.24+k*0.24,1.82,0.15,0.09,0.09,0.04,
+    [0xffd23a,0x2ee66b,0xff5a3a][k],10);                        /* dash gauges */
+  for(let k=0;k<7;k++){const a=Math.PI*(0.15+k*0.117);          /* neck roll arc */
+    ellip(dx+Math.cos(a)*0.50,2.50,-0.60-Math.sin(a)*0.42,0.15,0.13,0.15,accent,10);}
+  for(let i=0;i<7;i++){const a=-0.95+i*0.32,a1=a+0.32;          /* visor lower frame */
+    tube([dx+Math.sin(a)*0.58,2.84,-0.60+Math.cos(a)*0.64],
+         [dx+Math.sin(a1)*0.58,2.84,-0.60+Math.cos(a1)*0.64],0.045,0.045,0x173a4a,7);}
+  for(let k=0;k<3;k++)box(dx-0.16+k*0.16,2.58,0.20,0.09,0.16,0.06,0x0d2a3a);/* chin vents */
+  for(const sx of[-1.22,1.22])for(const sz of[1.32,-1.32]){
+    ellip(sx+Math.sign(sx)*0.34,0.62,sz,0.10,0.16,0.16,0xffd23a,10);/* hub cap */
+    tube([sx+Math.sign(sx)*0.30,0.98,sz+0.28],[sx+Math.sign(sx)*0.38,1.06,sz+0.34],
+      0.03,0.03,0xd8e8f0,6);}                                   /* valve stem */
+  /* anchor stack: cradle arms cupping each anchor + pulley ropes from
+     the masthead to each ring + hanging chain down the mast flank */
+  anchors.forEach((kind,i)=>{const y=1.42+i*1.04;
+    for(const sx of[-1,1]){
+      tube([mx+sx*0.52,y-0.62,-1.92],[mx+sx*0.34,y-0.18,-1.90],0.05,0.045,0x8a5a28,7,"wood");
+      tube([mx+sx*0.34,y-0.18,-1.90],[mx+sx*0.42,y+0.22,-1.90],0.045,0.04,0x8a5a28,7,"wood");}
+    tube([mx+(i%2?0.19:-0.19),topY+0.24,-1.76],[mx,y+0.98,-1.86],
+      0.028,0.028,0x46586a,6);});
+  for(let k=0;k<7;k++)torusS(mx+0.66,topY+0.10-k*0.30,-1.80,0.10,0.032,
+    k%2?0x9fb4c0:0x46586a,k%2?"xy":"zy",10,6);                   /* mast chain */
+  for(let k=0;k<4;k++){const a=k/4*6.283+0.4;                   /* lamp cage */
+    tube([mx+Math.cos(a)*0.34,topY+0.30,-1.88+Math.sin(a)*0.34],
+         [mx+Math.cos(a)*0.30,topY+0.86,-1.88+Math.sin(a)*0.30],0.03,0.03,0x173a4a,6);}
+  torusS(mx,topY+0.58,-1.88,0.35,0.035,0x173a4a,"xz",14,6);
   return upload();
 }

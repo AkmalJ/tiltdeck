@@ -1,8 +1,10 @@
-/* 21-ledger-texture.js — v16: the atlas chart as a TEXTURE on the modelled
-   harbour ledger board. A 2048x1024 canvas chart is drawn once from the same
-   CIRCUITS/BIOMES data the DOM ledger reads (12 cells: number+name, biome,
-   medal stars, the circuit's real spline ring with one green tick per cut
-   lane, turns/cuts/par; title + footer totals summed live), uploaded as its
+/* 21-ledger-texture.js — v22 (v16 chart, all cell text modelled): the atlas
+   chart as a TEXTURE on the modelled harbour ledger board. A 2048x1024
+   canvas chart is drawn once from the same CIRCUITS/BIOMES data the DOM
+   ledger reads (12 cells: the circuit's real spline ring with one
+   green tick per cut lane; title, footer totals, the twelve circuit
+   names, biomes and turns/cuts/par stats are raised geometry in 22,
+   not print — the texture carries only chart ground, rules and rings), uploaded as its
    own GL texture, and mapped onto the board face quad (own mesh, drawn with
    the tilting deck). BOARD layout constants + boardPoint() are shared with
    49, which places the modelled relief rings/ticks exactly over the printed
@@ -11,7 +13,7 @@
 "use strict";
 const BOARD={cx:22,cy:10.2,cz:4,w:28.8,h:18,tilt:0.175}; /* face centre/size, easel tilt-back rad */
 const BOARD_TEX_W=2048,BOARD_TEX_H=1024,BOARD_RING_R=72;  /* canvas px, POT for WebGL1 mipmaps; chart drawn in 1536x960 space, scaled to fit */
-let ledgerTex=null,boardMesh=null;
+let ledgerTex=null,boardMesh=null,atlasMesh=null; /* v24: board+chart-table geometry in its own mesh, hidden in ledger view */
 const BOARD_CELLS=[]; /* per circuit: ring centre + tick points, canvas px */
 function boardPoint(px,py,lift=0){ /* canvas px -> world point on the tilted face */
   const dx=(px/BOARD_TEX_W-0.5)*BOARD.w,dy=(0.5-py/BOARD_TEX_H)*BOARD.h;
@@ -41,13 +43,11 @@ function boardPoint(px,py,lift=0){ /* canvas px -> world point on the tilted fac
   x.fillRect(cx0,cy0,cw,ch);
   x.strokeStyle="#0f5a5e";x.lineWidth=3;x.strokeRect(cx0,cy0,cw,ch);
   x.fillStyle=hex(BIOMES[i].accent);x.fillRect(cx0,cy0,cw,10);
-  /* name, shrunk to fit the cell, never clipped */
-  let fs=42;x.font="900 "+fs+"px Verdana";
-  const label=k[0]; /* v16: numeral is raised geometry (22), not print */
-  while(x.measureText(label).width>cw-22&&fs>26){fs-=2;x.font="900 "+fs+"px Verdana";}
-  x.fillStyle="#173a4a";x.fillText(label,ccx,cy0+48); /* v17: numeral disc moved beside the ring, name centred clear */
-  x.font="700 27px Verdana";x.fillStyle="#0f5a5e";
-  x.fillText(k[5]+"  "+"★".repeat(CIRCUIT_STARS[i])+"☆".repeat(3-CIRCUIT_STARS[i]),ccx,cy0+82);
+  /* v22: name, biome AND stats are all modelled raised lettering (22)
+     — no printed text left in the cell at all, so the relief letters
+     are the words, not a shadow of print. Medal stars (22) sit on the
+     biome row right of the modelled biome. */
+  x.textAlign="center";
   /* the circuit's real spline ring, normalised inside the brass relief ring */
   const ringCy=cy0+142,pts=[];
   let mx=0.001;
@@ -71,11 +71,10 @@ function boardPoint(px,py,lift=0){ /* canvas px -> world point on the tilted fac
   x.lineWidth=3;x.strokeStyle="#0d3a44";x.stroke();
   const SX=BOARD_TEX_W/1536,SY=BOARD_TEX_H/960; /* store in texture px for boardPoint() */
   BOARD_CELLS.push({cx:ccx*SX,cy:ringCy*SY,ticks:ticks.map(t=>[t[0]*SX,t[1]*SY]),
-    nx:(cx0+36)*SX,ny:(cy0+142)*SY}); /* v17 numeral plate anchor for 22: left of the relief ring (ring left edge cx0+124), clear of name/biome/stats */
-  let sf=30;const stats=k[1]+" turns · "+k[6]+" cut"+(k[6]>1?"s":"")+" · par "+par(k[4]);
-  x.font="900 "+sf+"px Verdana";
-  while(x.measureText(stats).width>cw-20&&sf>24){sf-=2;x.font="900 "+sf+"px Verdana";}
-  x.fillStyle="#173a4a";x.fillText(stats,ccx,cy0+ch-12);
+    nx:(cx0+36)*SX,ny:(cy0+142)*SY, /* v17 numeral plate anchor for 22: left of the relief ring */
+    nameCx:ccx*SX,nameCy:(cy0+30)*SY, /* v21 modelled-name centre (22) */
+    cellCx0:cx0*SX,cellCy0:cy0*SY,cellW:cw*SX,cellH:ch*SY}); /* cell box for 22 star/pip placement */
+  /* v22: stats line is modelled lettering in 22, not print */
  });
  /* footer totals are raised lettering (22); totTurns/totPar stay summed
     here for the DOM foot cross-reference, never typed twice */

@@ -3,7 +3,8 @@
 let atlasTex=null; /* v15: handle kept so draw() can swap in the ledger chart texture (21) */
 /* 4x4 procedural atlas (1024px): plank/road/checker/stripe/grass/stone/water/roof/
    banner-FINISH/number-7/plain-white/awning/foam/sand/leaf/wood-dark */
-(function(){const c=document.createElement("canvas");c.width=c.height=1024;const x=c.getContext("2d");
+(function(){const c=document.createElement("canvas");c.width=c.height=2048;const x=c.getContext("2d");
+ x.scale(2,2); /* v26: atlas 1024 -> 2048 (tile 256 -> 512px), same art, crisper */
  const T=(i,j,fn)=>{x.save();x.translate(i*256,j*256);x.beginPath();x.rect(0,0,256,256);x.clip();fn();x.restore();};
  const speck=(col,n,s)=>{x.fillStyle=col;for(let i=0;i<n;i++)x.fillRect(Math.random()*254,Math.random()*254,s,s);};
  T(0,0,()=>{x.fillStyle="#c97e2e";x.fillRect(0,0,256,256);x.strokeStyle="#9a6428";x.lineWidth=5;
@@ -46,11 +47,12 @@ let atlasTex=null; /* v15: handle kept so draw() can swap in the ledger chart te
    x.strokeStyle="rgba(255,200,160,.5)";x.lineWidth=2;x.beginPath();x.moveTo(0,r*43+4);x.lineTo(256,r*43+4);x.stroke();}});
  T(0,2,()=>{x.fillStyle="#ffd23a";x.fillRect(0,0,256,256);x.fillStyle="#14181c";
    for(let i=0;i<8;i++){if(i%2)x.fillRect(i*32,0,32,34);if(!(i%2))x.fillRect(i*32,222,32,34);}
-   x.fillStyle="#c23a1e";x.font="900 54px Verdana";x.textAlign="center";x.fillText("FINISH",128,158);
-   x.font="900 34px Verdana";x.fillStyle="#173a4a";x.fillText("⚓ ⚓ ⚓",128,208);});
+   /* v20: FINISH is MODELLED raised lettering on the gantry (58), not
+      texture — banner tile is now plain harbour yellow + checker bands,
+      with a brass rule where the raised letters stand. */
+   x.fillStyle="#e0aa3e";x.fillRect(18,196,220,7);x.fillRect(18,52,220,7);});
  T(1,2,()=>{x.fillStyle="#ffffff";x.fillRect(0,0,256,256);x.strokeStyle="#c23a1e";x.lineWidth=16;
-   x.strokeRect(10,10,236,236);x.fillStyle="#173a4a";x.font="900 190px Verdana";x.textAlign="center";
-   x.fillText("7",128,205);});
+   x.strokeRect(10,10,236,236); /* v20: the 7 is raised geometry (51) */});
  T(2,2,()=>{x.fillStyle="#ffffff";x.fillRect(0,0,256,256);});
  T(3,2,()=>{x.fillStyle="#068f8f";x.fillRect(0,0,256,256);x.fillStyle="#fff8e7";
    for(let i=0;i<4;i++)x.fillRect(i*64,0,32,256);});
@@ -65,6 +67,12 @@ let atlasTex=null; /* v15: handle kept so draw() can swap in the ledger chart te
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ /* v26: anisotropic filtering (up to 8x) so deck/road textures at a
+    grazing angle stay crisp instead of mip-blurred — Akmal blur fix */
+ const aniso=gl.getExtension("EXT_texture_filter_anisotropic");
+ if(aniso)gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,
+   Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
  gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);})();

@@ -36,7 +36,9 @@ function hud(){
   fill.style.background=S.tilt>=0?"linear-gradient(90deg,#ff5a3a,#ffd23a)":"linear-gradient(90deg,#ffd23a,#ff5a3a)";
   $("slide").textContent=Math.abs(Math.sin(S.tilt*Math.PI/180)).toFixed(2)+" g sideways";
   $("tofinish").textContent=Math.round((trackLen-S.heroS)%trackLen)+" m ahead";
+  /* names whole on one line; grip/swell numbers live in the ledger wxline */
   $("weather").textContent=WEATHERS[S.weather][0];
+  $("tiltmood").textContent=TILTMOODS[S.tiltMood][0];
   /* structured costly choice: A keep vs B dump, TOP/GRIP/DECK values with signed deltas */
   const last=S.anchors[S.anchors.length-1];
   const optA=`<div class="opttitle"><b>A · KEEP ${S.anchors.length} ⚓</b><span>sliding ${Math.abs(Math.sin(S.tilt*Math.PI/180)).toFixed(2)} g</span></div>`+
@@ -90,7 +92,7 @@ function hud(){
       `<g><rect x="${(fx-6).toFixed(1)}" y="${(fz-6).toFixed(1)}" width="12" height="12" fill="#fff" stroke="#0d3a44" stroke-width="1.6"/>`+
       `<rect x="${(fx-6).toFixed(1)}" y="${(fz-6).toFixed(1)}" width="6" height="6" fill="#0d3a44"/>`+
       `<rect x="${fx.toFixed(1)}" y="${fz.toFixed(1)}" width="6" height="6" fill="#0d3a44"/>`+
-      `<text x="${(fx>170?fx-9:fx+9).toFixed(1)}" y="${(fz+4).toFixed(1)}" text-anchor="${fx>170?"end":"start"}" font-size="12.5" font-weight="900" fill="#fff"
+      `<text x="${(fx>170?fx-9:fx+9).toFixed(1)}" y="${(fz+4).toFixed(1)}" text-anchor="${fx>170?"end":"start"}" font-size="13" font-weight="900" fill="#fff"
         stroke="#0d3a44" stroke-width="3" paint-order="stroke">FINISH</text></g>`+
       `<circle id="mmhero" r="6" fill="#ffd23a" stroke="#c23a1e" stroke-width="2.4"/></svg>`+
       `<div id="mmlegend"><span class="gold">● YOU</span><span>● CREWS</span><span>🏁 FINISH</span><span>➤ DIRECTION</span></div>`;}
@@ -103,7 +105,8 @@ function hud(){
   const chip=$("livechip"),panelsHidden=$("left").classList.contains("hidden");
   const showChip=panelsHidden&&(S.screen==="race"||S.screen==="slide");
   chip.style.display=showChip?"block":"none";
-  if(showChip){const chipHTML=`⚓ <b>${S.anchors.length} aboard</b> · deck <b>${tiltAbs}° ${side}</b> · ahead <b>${gapAheadTxt}</b>`;
+  if(showChip){const chipHTML=`⚓ <b>${S.anchors.length} aboard</b> · deck <b>${tiltAbs}° ${side}</b> · ahead <b>${gapAheadTxt}</b>`+
+      ` · <b>${WEATHERS[S.weather][0]}</b> · <b>${TILTMOODS[S.tiltMood][0]}</b>`;
     if(window.__chipHTML!==chipHTML){window.__chipHTML=chipHTML;chip.innerHTML=chipHTML;}}
   $("bigmsg").textContent=S.msgT>0?S.msg:"";
   $("strip").innerHTML="<b>2,304 races</b> · 12 circuits · 8 crews · 6 weathers · 4 tilt moods · "+
@@ -111,5 +114,11 @@ function hud(){
     raceNo.toLocaleString("en-US")+" of 2,304";
 }
 function toggleLedger(){S.screen=S.screen==="ledger"?"race":"ledger";
-  $("ledger").classList.toggle("hidden",S.screen!=="ledger");
-  if(S.screen==="ledger")showLedger();}
+  const inLedger=S.screen==="ledger";
+  $("ledger").classList.toggle("hidden",!inLedger);
+  /* v24: ledger view is ONE centred atlas over the world — race HUD
+     (topbar incl. current circuit name, side panels, keys) hides so no
+     name/number is duplicated and nothing competes with the chooser */
+  for(const id of["topbar","left","right","keys"])
+    $(id).classList.toggle("hidden",inLedger);
+  if(inLedger){$("endcard").style.display="none";S.msgT=0;showLedger();}}

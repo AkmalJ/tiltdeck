@@ -85,6 +85,7 @@ function finishRace(){S.finished=true;S.place=progress();
 function selectCircuit(i){
   resetRace(i,S.weather,S.tiltMood);buildWorld();refreshKarts();
   $("ledger").classList.add("hidden");
+  for(const id of["topbar","left","right","keys"])$(id).classList.remove("hidden");
   $("endcard").style.display="none";
   flash(CIRCUITS[i][0]+" — "+CIRCUITS[i][5]+" · "+CIRCUITS[i][6]+" cut lanes");
 }

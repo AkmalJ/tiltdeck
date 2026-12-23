@@ -20,24 +20,33 @@ function trs(x,y,z,ry=0,rz=0,rx=0){const cy=Math.cos(ry),sy=Math.sin(ry),cz=Math
  let m=mul(RY,mul(RZ,RX));m[12]=x;m[13]=y;m[14]=z;return m;}
 const IDENT=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 let VP=IDENT,EYE=[0,10,30],LIGHT_VP=IDENT,LIGHT_VP2=IDENT,PASS="scene";
-function draw(mesh,model){if(!mesh)return;
+/* v26: uniform/attrib locations cached once (was getUniformLocation
+   string lookups on every draw call, 3 passes x every mesh/frame) */
+let LOC=null;
+function locs(){if(!LOC)LOC={smvp:gl.getUniformLocation(shadowProg,"mvp"),
+  sp:gl.getAttribLocation(shadowProg,"p"),mvp:gl.getUniformLocation(prog,"mvp"),
+  model:gl.getUniformLocation(prog,"model"),lvp:gl.getUniformLocation(prog,"lightVP"),
+  lvp2:gl.getUniformLocation(prog,"lightVP2"),eye:gl.getUniformLocation(prog,"eye"),
+  time:gl.getUniformLocation(prog,"time"),p:gl.getAttribLocation(prog,"p"),
+  n:gl.getAttribLocation(prog,"n"),uv:gl.getAttribLocation(prog,"uv"),
+  c:gl.getAttribLocation(prog,"c")};return LOC;}
+function draw(mesh,model){if(!mesh)return;const L=locs();
  if(PASS==="shadow"){
-  gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg,"mvp"),false,mul(LIGHT_VP,model));
+  gl.uniformMatrix4fv(L.smvp,false,mul(LIGHT_VP,model));
   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);
-  const lp=gl.getAttribLocation(shadowProg,"p");
+  const lp=L.sp;
   gl.enableVertexAttribArray(lp);
   gl.vertexAttribPointer(lp,3,gl.FLOAT,false,44,0);
   gl.drawArrays(gl.TRIANGLES,0,mesh.n);return;}
  if(mesh.tex2)gl.bindTexture(gl.TEXTURE_2D,ledgerTex); /* v15 board chart face */
- gl.uniformMatrix4fv(gl.getUniformLocation(prog,"mvp"),false,mul(VP,model));
- gl.uniformMatrix4fv(gl.getUniformLocation(prog,"model"),false,model);
- gl.uniformMatrix4fv(gl.getUniformLocation(prog,"lightVP"),false,LIGHT_VP);
- gl.uniformMatrix4fv(gl.getUniformLocation(prog,"lightVP2"),false,LIGHT_VP2);
- gl.uniform3fv(gl.getUniformLocation(prog,"eye"),EYE);
- gl.uniform1f(gl.getUniformLocation(prog,"time"),performance.now()/1000);
+ gl.uniformMatrix4fv(L.mvp,false,mul(VP,model));
+ gl.uniformMatrix4fv(L.model,false,model);
+ gl.uniformMatrix4fv(L.lvp,false,LIGHT_VP);
+ gl.uniformMatrix4fv(L.lvp2,false,LIGHT_VP2);
+ gl.uniform3fv(L.eye,EYE);
+ gl.uniform1f(L.time,performance.now()/1000);
  gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);
- const loc={p:gl.getAttribLocation(prog,"p"),n:gl.getAttribLocation(prog,"n"),
-  uv:gl.getAttribLocation(prog,"uv"),c:gl.getAttribLocation(prog,"c")};
+ const loc=L;
  gl.enableVertexAttribArray(loc.p);gl.enableVertexAttribArray(loc.n);
  gl.enableVertexAttribArray(loc.uv);gl.enableVertexAttribArray(loc.c);
  gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,44,12);
