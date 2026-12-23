@@ -18,6 +18,7 @@ void main(){vec4 w=model*vec4(p,1.0);W=w.xyz;SP=lightVP*w;SP2=lightVP2*w;gl_Posi
 N=mat3(model)*n;UV=uv;C=c;D=gl_Position.w;}`;
 const FS=`precision mediump float;varying vec3 N;varying vec2 UV;varying vec3 C;varying float D;varying vec3 W;varying vec4 SP;varying vec4 SP2;
 uniform sampler2D tex;uniform sampler2D shadowMap;uniform sampler2D shadowMap2;
+uniform sampler2D pbrTex;uniform float usePbr;
 uniform vec3 fog;uniform vec3 eye;uniform float time;
 float pcf(sampler2D map,vec3 sc,float bias){
  float lit=0.0;float texel=1.0/2048.0;
@@ -38,18 +39,33 @@ float shadowFactor(){
 void main(){
 vec3 n=normalize(N);vec3 L=normalize(vec3(-0.5,0.85,0.4));
 vec3 V=normalize(eye-W);
+/* v27 PBR: per-material roughness/metalness + height bump normal from the
+   data atlas (20). Painted kart gloss, matte grass, polished road bands and
+   mirror water now answer the one sun differently — the proven cover for
+   rough procedural texture. Ledger chart face sets usePbr=0 (printed board). */
+vec3 base=C*texture2D(tex,UV).rgb;
+vec4 pbr=texture2D(pbrTex,UV);
+float rough=mix(0.55,clamp(pbr.r,0.08,1.0),usePbr);
+float metal=mix(0.0,pbr.b,usePbr);
+if(usePbr>0.5){
+ float e=1.6/2048.0;
+ float hx=texture2D(pbrTex,UV+vec2(e,0.0)).g-texture2D(pbrTex,UV-vec2(e,0.0)).g;
+ float hy=texture2D(pbrTex,UV+vec2(0.0,e)).g-texture2D(pbrTex,UV-vec2(0.0,e)).g;
+ vec3 tang=abs(n.y)>0.92?normalize(cross(vec3(0.0,0.0,1.0),n))
+                        :normalize(cross(vec3(0.0,1.0,0.0),n));
+ vec3 bitan=cross(n,tang);
+ n=normalize(n-(tang*clamp(hx,-0.35,0.35)+bitan*clamp(hy,-0.35,0.35))*0.85);}
 if(W.y<-8.0&&n.y>0.82){ /* living water: moving normal ripple + sun sparkle field */
  n=normalize(n+vec3(sin(W.z*0.85+time*2.1)*0.09+sin((W.x+W.z)*0.33+time*1.2)*0.05,0.0,
  cos(W.x*0.78-time*1.7)*0.09));}
 float ndl=dot(n,L);
-float wrap=pow(clamp((ndl+0.48)/1.48,0.0,1.0),1.55);        /* soft sculpted terminator */
+float wrap=pow(clamp((ndl+0.52)/1.52,0.0,1.0),1.35);        /* v27 softer terminator = smoother forms */
 float sh=shadowFactor();                                      /* real sun shadow, PCF soft */
 float hemi=0.5+0.5*n.y;
 vec3 amb=mix(vec3(0.20,0.38,0.42),vec3(0.50,0.74,0.78),hemi);
-vec3 base=C*texture2D(tex,UV).rgb;
 float fill=max(dot(n,normalize(vec3(0.35,0.45,-0.8))),0.0)*0.36; /* bounce fill, chase faces */
 float bounce=max(dot(n,normalize(vec3(0.2,-0.6,0.3))),0.0)*0.14; /* sea bounce from below */
-vec3 col=base*(amb+vec3(1.22,1.04,0.80)*wrap*1.02*sh+vec3(0.85,0.95,1.0)*fill
+vec3 col=base*(1.0-metal*0.72)*(amb+vec3(1.22,1.04,0.80)*wrap*1.02*sh+vec3(0.85,0.95,1.0)*fill
  +vec3(0.45,0.85,0.85)*bounce);
 /* v20 living-water sparkle: sun glints on the ripple field (sea only) */
 if(W.y<-8.0&&n.y>0.82){float glint=pow(max(dot(reflect(-L,n),V),0.0),90.0);
@@ -61,9 +77,21 @@ if(W.y<-8.0&&n.y>0.82){float glint=pow(max(dot(reflect(-L,n),V),0.0),90.0);
  col=mix(col,vec3(0.92,0.99,1.0),crest*0.35);
  col*=0.82+0.30*clamp((W.y+9.4)/1.6,0.0,1.0);}
 vec3 H=normalize(L+V);float ndh=max(dot(n,H),0.0);
-float spec=(pow(ndh,64.0)*0.40+pow(ndh,11.0)*0.10)*sh;       /* tight glint + broad sheen, shadowed */
-float rim=pow(1.0-max(dot(n,V),0.0),3.0)*(0.20+0.26*wrap);   /* sky rim separates silhouettes */
-col+=vec3(1.0,0.88,0.60)*spec+vec3(0.25,0.80,0.95)*rim;
+float ndv=max(dot(n,V),0.0);float ndlc=max(ndl,0.0);
+/* v27 GGX microfacet specular: roughness from the PBR atlas shapes the sun
+   highlight per material (tight gloss on kart paint/water, broad matte sheen
+   on grass/sand) with Schlick fresnel — replaces the one-size Blinn glint
+   that made every surface read equally rough. */
+float alpha=rough*rough;float a2=alpha*alpha;
+float dden=ndh*ndh*(a2-1.0)+1.0;
+float Dg=a2/(3.14159*dden*dden);
+float kk=alpha*0.5;
+float Gg=(ndlc/(ndlc*(1.0-kk)+kk+0.001))*(ndv/(ndv*(1.0-kk)+kk+0.001));
+vec3 F0=mix(vec3(0.04),base,metal);
+vec3 Fg=F0+(1.0-F0)*pow(1.0-max(dot(H,V),0.0),5.0);
+vec3 specCol=Dg*Gg*Fg/max(4.0*ndv*ndlc,0.02)*ndlc*sh*0.62;
+float rim=pow(1.0-ndv,3.0)*(0.14+0.20*wrap);                  /* sky rim, eased (fresnel does the work) */
+col+=vec3(1.0,0.88,0.60)*specCol+vec3(0.25,0.80,0.95)*rim;
 col*=0.84+0.16*clamp(n.y*0.5+0.5,0.0,1.0);                    /* gentle form AO on undersides */
 float lum=dot(col,vec3(0.299,0.587,0.114));
 col=mix(vec3(lum),col,1.25);                                  /* v20 vivid +3pts, never kusam */

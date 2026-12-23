@@ -79,6 +79,8 @@ function render(){
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,shadowTex2);
   gl.uniform1i(gl.getUniformLocation(prog,"shadowMap2"),4);
   gl.uniform1i(gl.getUniformLocation(prog,"tex"),0);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,pbrTex); /* v27 PBR data atlas */
+  gl.uniform1i(gl.getUniformLocation(prog,"pbrTex"),2);
   gl.activeTexture(gl.TEXTURE0);
   /* v26: DOF off — scene straight to canvas, no FBO, no post pass.
      FINISH/textures native-sharp; cheaper on weak GPUs (freeze fix). */

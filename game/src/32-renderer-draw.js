@@ -27,7 +27,8 @@ function locs(){if(!LOC)LOC={smvp:gl.getUniformLocation(shadowProg,"mvp"),
   sp:gl.getAttribLocation(shadowProg,"p"),mvp:gl.getUniformLocation(prog,"mvp"),
   model:gl.getUniformLocation(prog,"model"),lvp:gl.getUniformLocation(prog,"lightVP"),
   lvp2:gl.getUniformLocation(prog,"lightVP2"),eye:gl.getUniformLocation(prog,"eye"),
-  time:gl.getUniformLocation(prog,"time"),p:gl.getAttribLocation(prog,"p"),
+  time:gl.getUniformLocation(prog,"time"),usePbr:gl.getUniformLocation(prog,"usePbr"),
+  p:gl.getAttribLocation(prog,"p"),
   n:gl.getAttribLocation(prog,"n"),uv:gl.getAttribLocation(prog,"uv"),
   c:gl.getAttribLocation(prog,"c")};return LOC;}
 function draw(mesh,model){if(!mesh)return;const L=locs();
@@ -39,6 +40,7 @@ function draw(mesh,model){if(!mesh)return;const L=locs();
   gl.vertexAttribPointer(lp,3,gl.FLOAT,false,44,0);
   gl.drawArrays(gl.TRIANGLES,0,mesh.n);return;}
  if(mesh.tex2)gl.bindTexture(gl.TEXTURE_2D,ledgerTex); /* v15 board chart face */
+ gl.uniform1f(L.usePbr,mesh.tex2?0:1); /* v27: printed ledger face stays non-PBR */
  gl.uniformMatrix4fv(L.mvp,false,mul(VP,model));
  gl.uniformMatrix4fv(L.model,false,model);
  gl.uniformMatrix4fv(L.lvp,false,LIGHT_VP);

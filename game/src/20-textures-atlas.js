@@ -1,6 +1,7 @@
 /* 20-textures-atlas.js — Textures: 4x4 procedural canvas atlas (plank/road/checker/stripe/grass/stone/water/roof/banner/number/awning/foam/sand/leaf/wood). v6 palette deepened for saturation. */
 "use strict";
 let atlasTex=null; /* v15: handle kept so draw() can swap in the ledger chart texture (21) */
+let pbrTex=null; /* v27: PBR data atlas, same 4x4 tiles: R=roughness G=height B=metalness */
 /* 4x4 procedural atlas (1024px): plank/road/checker/stripe/grass/stone/water/roof/
    banner-FINISH/number-7/plain-white/awning/foam/sand/leaf/wood-dark */
 (function(){const c=document.createElement("canvas");c.width=c.height=2048;const x=c.getContext("2d");
@@ -63,6 +64,63 @@ let atlasTex=null; /* v15: handle kept so draw() can swap in the ledger chart te
      x.beginPath();x.arc(Math.random()*256,Math.random()*256,9+Math.random()*13,0,7);x.fill();}});
  T(3,3,()=>{x.fillStyle="#7a4a22";x.fillRect(0,0,256,256);x.strokeStyle="#55300f";x.lineWidth=4;
    for(let i=0;i<18;i++){const y=i*15;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+5,170,y-5,256,y);x.stroke();}});
+ /* v27 smoothing (Akmal: tekstur kasar banget): soft-focus overlay of the
+    atlas onto itself melts the hard 2-3px speckle into tonal variation —
+    edges/lettering tiles keep contrast because the sharp original still
+    carries 70% of the mix. No DOF involved, FINISH stays native-sharp. */
+ x.setTransform(1,0,0,1,0,0);
+ try{x.filter="blur(3px)";x.globalAlpha=0.30;x.drawImage(c,0,0);
+     x.filter="none";x.globalAlpha=1;}catch(e){x.globalAlpha=1;}
+ /* v27 PBR data atlas: one roughness/height/metalness tile per colour tile,
+    authored to match each material (painted kart plain = glossy low-rough,
+    grass/sand = near-1 rough, water = mirror-smooth, grooves = height lows
+    the shader turns into bump normals). This is the proven cover for rough
+    procedural texture: light response per material, not more speckle. */
+ const pc=document.createElement("canvas");pc.width=pc.height=2048;
+ const px2=pc.getContext("2d");px2.scale(2,2);
+ const P=(i,j,rough,metal,fn)=>{px2.save();px2.translate(i*256,j*256);
+   px2.beginPath();px2.rect(0,0,256,256);px2.clip();
+   const col=h=>"rgb("+Math.round(rough*255)+","+h+","+Math.round(metal*255)+")";
+   px2.fillStyle=col(140);px2.fillRect(0,0,256,256);
+   for(let k=0;k<420;k++){px2.fillStyle=col(112+Math.random()*58|0);
+     px2.fillRect(Math.random()*254,Math.random()*254,3,3);} /* micro height grain */
+   if(fn)fn(col);px2.restore();};
+ const groove=(col,step,horiz)=>{px2.strokeStyle=col(64);px2.lineWidth=5;
+   for(let k=0;k<=256;k+=step){px2.beginPath();
+     if(horiz){px2.moveTo(0,k);px2.lineTo(256,k);}else{px2.moveTo(k,0);px2.lineTo(k,256);}
+     px2.stroke();}};
+ P(0,0,0.72,0,col=>groove(col,64,true));                       /* plank */
+ P(1,0,0.56,0,col=>{px2.fillStyle="rgb(96,150,0)";           /* road: polished tyre bands smoother */
+   px2.fillRect(38,0,44,256);px2.fillRect(174,0,44,256);});
+ P(2,0,0.32,0.10);                                             /* checker glossy */
+ P(3,0,0.45,0.05);                                             /* stripe painted */
+ P(0,1,0.95,0);                                                /* grass matte */
+ P(1,1,0.80,0,col=>{groove(col,64,true);groove(col,85,false);}); /* stone joints */
+ P(2,1,0.12,0,col=>{px2.strokeStyle=col(196);px2.lineWidth=4;  /* water mirror + crest height */
+   for(let k=0;k<22;k++){const y=Math.random()*256,sx=Math.random()*200;
+     px2.beginPath();px2.moveTo(sx,y);px2.quadraticCurveTo(sx+28,y-9,sx+56,y);px2.stroke();}});
+ P(3,1,0.68,0,col=>groove(col,43,true));                       /* roof rows */
+ P(0,2,0.38,0.08);                                             /* banner */
+ P(1,2,0.35,0.10);                                             /* number plate */
+ P(2,2,0.28,0.25);                                             /* plain = painted kart body, glossy */
+ P(3,2,0.60,0);                                                /* awning cloth */
+ P(0,3,0.25,0);                                                /* foam wet */
+ P(1,3,0.92,0);                                                /* sand matte */
+ P(2,3,0.90,0);                                                /* leaf matte */
+ P(3,3,0.75,0,col=>{px2.strokeStyle=col(84);px2.lineWidth=3;   /* wood grain */
+   for(let k=0;k<18;k++){const y=k*15;px2.beginPath();px2.moveTo(0,y);
+     px2.bezierCurveTo(80,y+5,170,y-5,256,y);px2.stroke();}});
+ const pt=gl.createTexture();pbrTex=pt;gl.bindTexture(gl.TEXTURE_2D,pt);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pc);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ const aniso2=gl.getExtension("EXT_texture_filter_anisotropic");
+ if(aniso2)gl.texParameteri(gl.TEXTURE_2D,aniso2.TEXTURE_MAX_ANISOTROPY_EXT,
+   Math.min(8,gl.getParameter(aniso2.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  const t=gl.createTexture();atlasTex=t;gl.bindTexture(gl.TEXTURE_2D,t);
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
