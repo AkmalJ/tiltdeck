@@ -1,52 +1,187 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TILTDECK — every anchor you carry tips the whole track</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b2a3a;font-family:Verdana,Geneva,sans-serif;color:#fff8e7}
+html,body{width:100%;height:100%;overflow:hidden;font-family:Verdana,Geneva,sans-serif;color:#fff8e7;
+background:linear-gradient(180deg,#3cb8e4 0%,#6fd4f0 34%,#84e6c4 58%,#ffd76e 78%,#ffb84d 100%)}
+#sun{position:absolute;top:118px;right:318px;width:128px;height:128px;border-radius:50%;
+background:radial-gradient(circle,#fff3b0 0 30%,rgba(255,214,90,.8) 44%,rgba(255,214,90,0) 70%);pointer-events:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-.panel{position:absolute;background:rgba(8,34,48,.88);border:2px solid #ffb43a;border-radius:10px;padding:8px 11px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
-#topbar{top:10px;left:10px;right:10px;height:64px;display:flex;align-items:center;gap:18px}
-#headline{font-size:30px;font-weight:900;letter-spacing:1px;color:#ffd23a;text-shadow:2px 2px 0 #b33a1e;white-space:nowrap}
-#tagline{font-size:14px;font-weight:700;color:#bfefff;white-space:nowrap}
-.topstat{margin-left:auto;text-align:center;min-width:86px}
-.topstat b{display:block;font-size:26px;color:#fff}
-.topstat span{font-size:11px;letter-spacing:2px;color:#ffb43a;font-weight:700}
-#left{top:84px;left:10px;width:212px}
-#right{top:84px;right:10px;width:238px}
-h3{font-size:13px;letter-spacing:2px;color:#ffb43a;margin-bottom:6px}
-.row{display:flex;justify-content:space-between;font-size:14px;line-height:1.55;font-weight:700}
-.row em{font-style:normal;color:#8fe3ff}
-.meter{height:12px;background:#123a4d;border:1px solid #8fe3ff;border-radius:6px;overflow:hidden;margin:4px 0 8px}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,#37d67a,#ffd23a,#ff5a3a)}
-#choice{margin-top:8px;border-top:2px dashed #ffb43a;padding-top:7px}
-.opt{font-size:13px;line-height:1.45;font-weight:700;background:rgba(255,180,58,.14);border:1px solid #ffb43a;border-radius:7px;padding:5px 7px;margin:5px 0}
-.opt b{color:#ffd23a}
-#strip{left:10px;right:10px;bottom:10px;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.4px;color:#dff6ff;white-space:nowrap}
-#strip b{color:#ffd23a}
-#keys{bottom:54px;left:10px;font-size:13px;font-weight:700}
-#bigmsg{position:absolute;top:86px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;color:#ffd23a;text-shadow:3px 3px 0 #b33a1e;letter-spacing:2px;white-space:nowrap;z-index:5}
-#ledger{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:880px;}
-#endcard{position:absolute;top:84px;left:24px;width:560px;max-height:560px;background:rgba(7,30,44,.94);border:3px solid #ffb43a;border-radius:14px;padding:16px 20px;display:none}
-#endcard{max-height:560px;background:rgba(7,30,44,.94);border:3px solid #ffb43a;border-radius:14px;padding:16px 20px;display:none}
-#ledger h2,#endcard h2{font-size:32px;color:#ffd23a;letter-spacing:1px}
-#ledger .sub,#endcard .sub{font-size:14px;font-weight:700;color:#bfefff;margin:4px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.cell{background:rgba(143,227,255,.10);border:1px solid #3f7d99;border-radius:8px;padding:6px 8px;font-size:13px;font-weight:700;line-height:1.4}
-.cell b{color:#ffd23a}.cell em{font-style:normal;color:#8fe3ff}
-.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:12px}
-li{font-size:13px;font-weight:700;line-height:1.55;list-style:none}
+/* v19: fixed 1280x720 stage scaled to fit any preview/phone screen whole
+   (scale=1 exactly at 1280x720, so exact-4 shots are unchanged); before
+   this the 1280px HUD simply overflowed a small preview window */
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;
+transform:translate(-50%,-50%) scale(1);transform-origin:center center}
+/* v19 touch controls: only on coarse pointers / after first touch, never
+   in the desktop exact-4; big stage-px targets so they stay tappable
+   when the stage is scaled down on a phone */
+#touch{position:absolute;inset:0;z-index:8;display:none;pointer-events:none}
+#touch.on{display:block}
+.tbtn{position:absolute;pointer-events:auto;width:118px;height:118px;border-radius:50%;
+border:3px solid #e0aa3e;background:rgba(3,70,72,.72);color:#ffd23a;
+font:900 21px Verdana;text-align:center;line-height:112px;user-select:none;
+-webkit-user-select:none;touch-action:none;box-shadow:0 5px 0 rgba(6,40,40,.45)}
+.tbtn:active{background:rgba(255,201,58,.85);color:#40260a}
+#t-left{left:26px;bottom:96px}#t-right{left:162px;bottom:96px}
+#t-gas{right:26px;bottom:96px;width:138px;height:138px;line-height:132px;font-size:25px}
+#t-dump{right:182px;bottom:96px;font-size:18px}
+/* v19 start hint: until first drive input (hidden in ?shot staging) */
+#starthint{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:8;
+font-size:25px;font-weight:900;letter-spacing:1px;color:#ffd23a;white-space:nowrap;
+text-shadow:2px 2px 0 #c23a1e;background:rgba(3,50,58,.88);border:2.5px solid #e0aa3e;
+border-radius:999px;padding:10px 30px;box-shadow:0 5px 0 rgba(6,40,40,.4);display:none}
+/* harbour panel: brass rivet corners, border whole inside the screen with a gap */
+.panel{position:absolute;border:2px solid #e0aa3e;border-radius:12px;padding:8px 11px;
+background:
+ radial-gradient(circle at 10px 10px,#ffe9a8 0 2px,#8a5a14 3px,rgba(0,0,0,0) 4.5px),
+ radial-gradient(circle at calc(100% - 10px) 10px,#ffe9a8 0 2px,#8a5a14 3px,rgba(0,0,0,0) 4.5px),
+ radial-gradient(circle at 10px calc(100% - 10px),#ffe9a8 0 2px,#8a5a14 3px,rgba(0,0,0,0) 4.5px),
+ radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#ffe9a8 0 2px,#8a5a14 3px,rgba(0,0,0,0) 4.5px),
+ linear-gradient(160deg,rgba(3,70,72,.94),rgba(5,44,78,.94));
+box-shadow:0 4px 0 rgba(6,40,40,.4),inset 0 0 0 1px rgba(255,201,58,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+#topbar{top:10px;left:10px;right:10px;height:64px;display:flex;align-items:center;gap:12px;z-index:6;padding:6px 18px}
+#headline{font-size:34px;font-weight:900;letter-spacing:1px;color:#ffd23a;text-shadow:2px 2px 0 #c23a1e,4px 4px 0 rgba(0,0,0,.25);white-space:nowrap;line-height:1}
+#tagline{font-size:14.5px;font-weight:700;color:#aef0d8;white-space:nowrap;margin-top:3px}
+.topstat{margin-left:auto;text-align:center;min-width:90px}
+.topstat b{display:block;font-size:27px;color:#fff;line-height:1.05}
+.topstat span{font-size:12.5px;letter-spacing:1.2px;color:#ffc93a;font-weight:700}
+#left{top:84px;left:10px;width:244px;z-index:6}
+#right{top:84px;right:10px;width:252px;z-index:6}
+h3{font-size:14.5px;letter-spacing:1.6px;color:#ffc93a;margin-bottom:5px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;line-height:1.42;font-weight:700}
+.row em{font-style:normal;color:#8fe3ff;text-align:right}
+.meter{height:12px;background:#0d3a44;border:1px solid #8fe3ff;border-radius:6px;overflow:hidden;margin:3px 0 1px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#2ee66b,#ffd23a,#ff5a3a)}
+.scale{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#aef0d8;line-height:1.35;margin-bottom:3px}
+.scale b{color:#ffc93a;letter-spacing:.6px}
+/* centre-zero bidirectional tilt meter: port fills left, starboard fills right */
+#tiltmeter{position:relative;height:14px;background:#0d3a44;border:1px solid #8fe3ff;border-radius:7px;overflow:hidden;margin:3px 0 1px}
+#tiltmeter:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff8e7;z-index:2}
+#tiltmeter:after{content:"";position:absolute;inset:0;background:
+ linear-gradient(90deg,transparent calc(25% - 1px),rgba(255,248,231,.45) 25%,transparent calc(25% + 1px),
+ transparent calc(75% - 1px),rgba(255,248,231,.45) 75%,transparent calc(75% + 1px))}
+#tiltfill{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ff5a3a,#ffd23a)}
+#kinds{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.kindchip{font-size:12px;font-weight:900;letter-spacing:.4px;color:#40260a;background:linear-gradient(180deg,#ffd76e,#e0aa3e);
+border:1px solid #8a5a14;border-radius:6px;padding:1px 6px;line-height:1.5}
+#choice{margin-top:7px;border-top:2px dashed #ffc93a;padding-top:6px}
+.opt{font-size:14px;line-height:1.35;font-weight:700;background:rgba(255,201,58,.16);border:1px solid #ffc93a;border-radius:8px;padding:5px 7px;margin:5px 0}
+.opt b{color:#ffd23a;white-space:nowrap}
+.opttitle{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.opttitle span{color:#aef0d8;font-size:13px;white-space:nowrap}
+.optgrid{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px;margin-top:4px;text-align:center}
+.optgrid .ogh{font-size:12px;letter-spacing:1.2px;color:#ffc93a;font-weight:900;line-height:1.3}
+.optgrid .ogv{font-size:14.5px;font-weight:900;color:#fff;background:rgba(5,44,78,.65);border:1px solid rgba(143,227,255,.55);
+border-radius:6px;padding:2px 1px;line-height:1.3;white-space:nowrap}
+.optgrid .ogv small{font-size:12px;font-weight:900}
+.up{color:#2ee66b}.down{color:#ff8a5a}
+#strip{left:10px;right:10px;bottom:10px;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;
+font-size:13.5px;font-weight:700;letter-spacing:.2px;color:#e6fbff;white-space:nowrap;z-index:6;padding:4px 12px}
+#strip b{color:#ffd23a;font-size:14px}
+#keys{bottom:52px;left:10px;font-size:13.5px;font-weight:700;z-index:6;padding:6px 18px}
+#livechip{bottom:52px;left:10px;font-size:14.5px;font-weight:900;z-index:6;padding:7px 18px;display:none}
+#livechip b{color:#ffd23a}
+#bigmsg{position:absolute;top:86px;left:50%;transform:translateX(-50%);font-size:36px;font-weight:900;color:#ffd23a;
+text-shadow:2px 2px 0 #c23a1e;letter-spacing:1.5px;white-space:nowrap;z-index:5;
+background:rgba(3,50,58,.84);border:2px solid #e0aa3e;border-radius:999px;padding:5px 24px;
+box-shadow:0 4px 0 rgba(6,40,40,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+#bigmsg:empty{display:none}
+/* v18: the atlas lives IN THE WORLD on the modelled ledger board
+   (texture chart + relief rings + raised lettering, src/21+22+49) as
+   ONE clean object on the right of the ledger shot; the DOM ledger is
+   a single left panel of clickable circuit cards (3 columns,
+   name/turns/cuts/par — biome/stars read off the board cells) with
+   crews+kinds consolidated below, body text never below 13.5px,
+   harbour/sea/sky negative space around the board (simplified per
+   Akmal 23 Dec: "atlas rame banget sederhanakan") */
+#ledger{position:absolute;top:88px;left:14px;width:484px;z-index:7;
+background:
+ radial-gradient(circle at 14px 14px,#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
+ radial-gradient(circle at calc(100% - 14px) 14px,#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
+ radial-gradient(circle at 14px calc(100% - 14px),#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
+ radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#ffe9a8 0 3px,#8a5a14 4px,rgba(0,0,0,0) 5.5px),
+ linear-gradient(165deg,rgba(3,70,72,.97),rgba(5,40,76,.97));
+border:4px solid #6a3d18;outline:3px solid #e0aa3e;outline-offset:-4px;border-radius:14px;
+padding:4px 9px 4px;
+box-shadow:0 10px 0 #4a2a10,0 20px 28px rgba(3,30,40,.55),inset 0 0 0 1px rgba(255,201,58,.35)}
+/* v18 simplify (Akmal: "atlas rame banget sederhanakan"): ONE DOM panel
+   only — no lists band under the board, so the modelled board reads as
+   one clean object with sea/sky negative space around it. Crews+kinds
+   consolidate inside the rail; weathers/moods name lists dropped
+   (their counts stay in the depth strip on every shot). */
+#endcard{position:absolute;top:92px;right:24px;width:600px;z-index:7;
+background:linear-gradient(165deg,rgba(3,70,72,.97),rgba(5,40,76,.97));border:3px solid #e0aa3e;border-radius:16px;
+padding:18px 22px;display:none;box-shadow:0 8px 0 rgba(6,40,40,.4),inset 0 0 0 1px rgba(255,201,58,.35)}
+#ledger h2{font-size:19px;line-height:1.08;color:#ffd23a;letter-spacing:.5px;text-shadow:2px 2px 0 #c23a1e}
+#endcard h2{font-size:38px;color:#ffd23a;letter-spacing:1px;text-shadow:2px 2px 0 #c23a1e}
+#endcard .sub{font-size:16px;font-weight:700;color:#aef0d8;margin:5px 0 12px;line-height:1.45}
+/* live cross-reference bar: the ledger echoes the race HUD's own numbers */
+.nowbar{font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif;font-size:13.5px;font-weight:700;line-height:1.25;color:#e6fbff;
+background:rgba(255,201,58,.16);border:1.5px solid #ffc93a;border-radius:9px;padding:2px 8px;margin:2px 0 3px}
+.nowbar b{color:#ffd23a}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.cell{background:linear-gradient(160deg,rgba(46,210,160,.26),rgba(46,140,210,.18));
+border:1.5px solid #3fae8a;border-radius:10px;padding:1px 4px 2px;font-weight:700;
+font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif}
+.cell.now{border:2.5px solid #ffd23a;background:linear-gradient(160deg,rgba(255,201,58,.30),rgba(46,210,160,.24));
+box-shadow:inset 0 0 0 1px rgba(255,233,168,.6)}
+.cellhead{display:flex;justify-content:space-between;align-items:center;gap:4px;line-height:1.08}
+.cellhead b{font-size:14px;letter-spacing:-.4px;color:#ffd23a;white-space:nowrap}
+.cellhead .stars{font-size:13.5px;color:#8fe3ff;white-space:nowrap}
+.nowbadge{font-size:13.5px;font-weight:900;color:#40260a;background:linear-gradient(180deg,#ffd76e,#ffc93a);
+border:1px solid #8a5a14;border-radius:6px;padding:1px 4px;white-space:nowrap}
+.cellbody{display:flex;gap:5px;align-items:center;margin-top:0}
+.cell svg{flex:0 0 45px}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid #fff8e7;margin-right:6px;vertical-align:-1px}
+.biome{font-size:13.5px;letter-spacing:.3px;color:#aef0d8;line-height:1.28;white-space:nowrap}
+.cellstats{font-size:13.5px;line-height:1.15;color:#fff8e7;white-space:nowrap}
+.cellstats b{color:#ffd23a;font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.92fr);gap:10px;
+margin-top:4px;border-top:2px dashed rgba(255,201,58,.45);padding-top:4px}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6px}
+#ledger li,#ledger h3{font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:-.8px}
+#ledger li{padding:0 1px}
+#ledger li .tag{padding:0 2px}
+.cols>*{min-width:0}.cell{min-width:0}
+#ledger h3{font-size:13.5px;margin-bottom:2px;letter-spacing:.6px;white-space:nowrap}
+.crewgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:5px}
+li{font-size:13.5px;font-weight:700;line-height:1.03;list-style:none;white-space:nowrap;
+padding:0 5px;border-radius:6px}
 li em{font-style:normal;color:#8fe3ff}
-.chain{font-size:22px;letter-spacing:4px;margin:8px 0}
-.tally{font-size:20px;letter-spacing:3px;color:#8fe3ff}
-button{font:700 14px Verdana;background:#ffb43a;color:#40260a;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;margin-right:8px}
+li.hot{background:rgba(255,201,58,.22);box-shadow:inset 0 0 0 1px rgba(255,201,58,.65)}
+li .tag{font-size:13.5px;font-weight:900;color:#40260a;background:linear-gradient(180deg,#ffd76e,#ffc93a);
+border-radius:5px;padding:0 5px}
+li.note{white-space:normal;font-size:13.5px;line-height:1.32;color:#aef0d8;margin-top:3px}
+.ledgerfoot{padding-left:4px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:3px;
+border-top:2px dashed rgba(255,201,58,.6);padding-top:3px;font-size:13.5px;font-weight:700;color:#e6fbff}
+.ledgerfoot b{color:#ffd23a}
+.ledgerfoot{font-family:"Noto Sans Condensed","Arial Narrow",Arial,sans-serif}
+.ledgerfoot button{margin-right:0;white-space:nowrap;padding:4px 9px;font-size:13.5px}
+.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin:10px 0}
+.telemetry .row{font-size:16px;border-bottom:1px dashed rgba(255,201,58,.45);padding-bottom:3px}
+.chain{font-size:26px;letter-spacing:5px;margin:8px 0}
+.tally{font-size:21px;letter-spacing:3px;color:#8fe3ff;font-weight:700}
+button{font:700 15px Verdana;background:#ffc93a;color:#40260a;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;margin-right:9px;box-shadow:0 3px 0 #b33a1e}
 .hidden{display:none!important}
+#stand{margin:2px 0 6px}
+.standrow{display:flex;justify-content:space-between;font-size:14px;line-height:1.42;font-weight:700;padding:0 5px;border-radius:6px}
+.standrow em{font-style:normal;color:#8fe3ff}
+.standrow.you{color:#40260a;background:linear-gradient(90deg,#ffd76e,#ffc93a)}
+.standrow.you em{color:#7a2c10}
+#minimap{background:rgba(10,60,70,.55);border:1px solid #3fae8a;border-radius:10px;padding:3px 6px 2px}
+#minimap svg{display:block;width:100%}
+#mmlegend{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;color:#e6fbff;line-height:1.5;padding:1px 2px 2px}
+#mmlegend .gold{color:#ffd23a}
 </style></head><body>
+<div id="stage">
+<div id="sun"></div>
 <canvas id="gl" width="1280" height="720"></canvas>
 
 <div class="panel" id="topbar">
-  <div><div id="headline">TILTDECK</div><div id="tagline">every anchor you carry tips the whole track</div></div>
-  <div class="topstat"><b id="pos">3 / 8</b><span>POSITION</span></div>
+  <div><div id="headline">⚓ TILTDECK</div><div id="tagline">every anchor you carry tips the whole track</div></div>
+  <div class="topstat"><b id="pos">5 / 8</b><span>POSITION</span></div>
   <div class="topstat"><b id="lap">LAP 2/3</b><span id="circuit">GULLWING HARBOR</span></div>
   <div class="topstat"><b id="clock">1:47.2</b><span>RACE TIME</span></div>
   <div class="topstat"><b id="speed">104</b><span>KM/H</span></div>
@@ -55,452 +190,80 @@ button{font:700 14px Verdana;background:#ffb43a;color:#40260a;border:0;border-ra
 <div class="panel" id="left">
   <h3>⚓ YOUR BALLAST</h3>
   <div class="row"><span>Anchors aboard</span><em id="anchors">3 ⚓⚓⚓</em></div>
-  <div class="row"><span>Iron weight</span><em id="kg">126 kg</em></div>
-  <div class="row"><span>Top speed</span><em id="top">118 km/h</em></div>
-  <div class="row"><span>Steering grip</span><em id="grip">61%</em></div>
-  <div class="meter"><i id="gripbar" style="width:61%"></i></div>
-  <div class="row"><span>Next anchor</span><em id="nextitem">42 m · BRASS</em></div>
+  <div class="row"><span>Iron weight</span><em id="kg">124 kg</em></div>
+  <div class="row"><span>Top speed</span><em id="top">116 km/h</em></div>
+  <div class="row"><span>Steering grip</span><em id="grip">66%</em></div>
+  <div class="meter"><i id="gripbar" style="width:66%"></i></div>
+  <div class="scale"><span>0</span><span>50</span><span>100</span></div>
+  <div class="row"><span>Kinds</span><span id="kinds"></span></div>
+  <div class="row"><span>Picked / dumped</span><em id="tally">4 ││││ · 1 │</em></div>
+  <div class="row"><span>Next anchor</span><em id="nextitem">9 m · IRON</em></div>
   <div id="choice">
     <h3>THE COSTLY CHOICE</h3>
-    <div class="opt"><b>A · KEEP 3 ⚓</b> — top 118, but turns run 2.1 m wide and the deck tips to 17°</div>
-    <div class="opt"><b>B · DUMP 1 ⚓ [SPACE]</b> — top 104, grip 61%→78%, deck swings back 6°</div>
+    <div class="opt" id="optA"></div>
+    <div class="opt" id="optB"></div>
   </div>
 </div>
 
 <div class="panel" id="right">
   <h3>🌊 DECK TILT — LIVE</h3>
   <div class="row"><span>Track leaning</span><em id="tilt">14° to port</em></div>
-  <div class="meter"><i id="tiltbar" style="width:58%"></i></div>
+  <div id="tiltmeter"><div id="tiltfill"></div></div>
+  <div class="scale"><b>◀ PORT</b><span>15°</span><span>0</span><span>15°</span><b>STARBOARD ▶</b></div>
   <div class="row"><span>Slide pull</span><em id="slide">0.24 g sideways</em></div>
-  <div class="row"><span>Leader</span><em id="leader">MIRA · +38 m</em></div>
-  <div class="row"><span>Finish gantry</span><em id="tofinish">212 m ahead</em></div>
+  <div class="row"><span>Kart ahead</span><em id="gapahead">—</em></div>
+  <div class="row"><span>Kart behind</span><em id="gapbehind">—</em></div>
+  <div class="row"><span>Finish gantry</span><em id="tofinish">52 m ahead</em></div>
   <div class="row"><span>Weather</span><em id="weather">HARBOR GUSTS</em></div>
-  <div class="row"><span>Medals won</span><em id="medals">17 / 36 ★</em></div>
-  <div class="row"><span>Race</span><em id="raceno">1,417 of 2,304</em></div>
+  <h3 style="margin-top:7px">🏁 STANDINGS — LIVE</h3>
+  <div id="stand"></div>
+  <div id="minimap"></div>
 </div>
 
 <div id="bigmsg"></div>
-<div class="panel" id="keys">W/↑ drive · A D steer · SPACE dump anchor · L ledger · M mute</div>
+<div class="panel" id="keys">W drive · A D steer · SPACE dump anchor · C next biome · L ledger · H panels · M mute</div>
+<div class="panel" id="livechip"></div>
 <div class="panel" id="strip"></div>
-
-<div id="ledger"></div>
+<div id="ledger" class="hidden"></div>
 <div id="endcard"></div>
+<div id="starthint">▶ PRESS W — OR HOLD GAS — TO DRIVE</div>
+<div id="touch"><div class="tbtn" id="t-left">◀</div><div class="tbtn" id="t-right">▶</div><div class="tbtn" id="t-dump">DUMP ⚓</div><div class="tbtn" id="t-gas">GAS</div></div>
+</div><!-- /stage -->
 
-<script>
-"use strict";
-window.onerror=(m,s,l,c,err)=>{const d=document.createElement("div");
- d.style.cssText="position:absolute;top:200px;left:260px;color:#ff5a3a;font:700 15px Verdana;z-index:9;white-space:pre";
- d.textContent="ERR: "+m+"\n"+(err&&err.stack||l);document.body.appendChild(d);};
-/* ============ DATA — every axis below changes real gameplay ============ */
-const CIRCUITS=[["GULLWING HARBOR",3,0.16,1.25],["BRINEWORKS LOOP",4,0.20,1.05],["TIDEGATE CIRCUIT",2,0.24,1.45],
-["LANTERN QUAY",5,0.13,1.15],["SALTWIND SPEEDWAY",3,0.28,1.6],["CRABPOT CORNERS",6,0.15,0.95],
-["FOGHORN BENDS",4,0.22,1.3],["KEELHAUL RING",2,0.30,1.5],["PELICAN PERCH",5,0.18,1.1],
-["ANCHORFALL GP",3,0.26,1.35],["MOORING MAZE",7,0.12,1.0],["STORMGLASS FINAL",4,0.32,1.55]];
-const CREWS=[["MIRA THE KEEL",0xe63a2e,0.92,1.00],["OLD BRINE",0x2e7de6,0.70,0.98],["PIPPA GUST",0x37d67a,0.85,1.01],
-["CAPTAIN SLACK",0x9b59d0,0.60,0.97],["ROOK HARBOR",0xff8c1a,0.88,0.99],["NANA TIDE",0xffd23a,0.55,0.96],
-["SABLE WAKE",0x222831,0.95,1.02],["JUNIPER JET",0x1abcbc,0.80,1.00]];
-const WEATHERS=[["HARBOR GUSTS",0.92,0.35,0x9fd8ef],["GLASS CALM",1.00,0.0,0xbfe8f7],["SQUALL LINE",0.78,0.8,0x7fa8c4],
-["GOLDEN HOUR",0.97,0.15,0xf7c98b],["SEA FOG",0.88,0.1,0xc9d6da],["TAILWIND RUN",0.95,-0.4,0xa8e6cf]];
-const TILTMOODS=[["LAZY SWELL",10,26],["HARBOUR ROCK",16,18],["CROSS-CHOP",21,12],["FULL TILTDECK",26,9]];
-const ANCHOR_KINDS=[["IRON",42,4.0,-9,3.0],["BRASS",34,3.2,-6,2.2],["LEAD",55,5.4,-13,4.1],
-["CORAL",26,2.4,-4,1.6],["STORM",48,4.8,-11,3.6],["GILDED",38,6.2,-8,2.6]]; // name,kg,top+,grip-,tilt+
-const TOTAL_RACES=CIRCUITS.length*CREWS.length*WEATHERS.length*TILTMOODS.length; // 2304, enumerated live
-const MEDALS_TOTAL=CIRCUITS.length*3;
-let medalsWon=17, raceNo=1417;
-
-/* ============ STATE ============ */
-const S={screen:"race",circuit:0,weather:0,tiltMood:1,heroS:0,heroLat:-1.6,heroV:0,yaw:0,lap:2,anchors:[0,1,4],
-tilt:14,tiltVel:0,time:107.2,finished:false,place:3,chain:["⚓","⚓","✦","⚓"],dumped:1,picked:4,muted:false,
-rivals:[],items:[],steerVis:0,msg:"",msgT:0,par:168.0};
-function resetRace(circuit,weather,mood){
-  S.circuit=circuit;S.weather=weather;S.tiltMood=mood;S.heroS=0;S.heroLat=-1.6;S.heroV=0;S.lap=1;
-  S.anchors=[];S.tilt=0;S.tiltVel=0;S.time=0;S.finished=false;S.chain=[];S.dumped=0;S.picked=0;S.screen="race";
-  buildTrack();S.rivals=CREWS.slice(0,7).map((c,i)=>({crew:i,s:14+i*7+(i%2)*3,lat:(i%2?2.4:-2.4),lap:1,v:0,phase:i*1.7}));
-  S.items=[];for(let i=0;i<14;i++)S.items.push({s:(i+0.5)/14*trackLen,lat:[-3,0,3][i%3],kind:i%6,taken:false,bob:i});
-}
-/* ============ TRACK SPLINE ============ */
-let ctrl=[],samples=[],trackLen=0;
-function buildTrack(){
-  const [name,lobes,amp,elong]=CIRCUITS[S.circuit];ctrl=[];
-  for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=58*(1+amp*Math.sin(a*lobes+S.circuit*1.3));
-    ctrl.push([Math.cos(a)*r*elong,Math.sin(a)*r]);}
-  samples=[];const N=480;
-  for(let i=0;i<N;i++){const t=i/N*16,i0=Math.floor(t)%16,f=t-Math.floor(t);
-    const p=[ctrl[(i0+15)%16],ctrl[i0],ctrl[(i0+1)%16],ctrl[(i0+2)%16]],pt=[0,0];
-    for(let k=0;k<2;k++){const [a,b,c,d]=[p[0][k],p[1][k],p[2][k],p[3][k]];
-      pt[k]=0.5*((2*b)+(-a+c)*f+(2*a-5*b+4*c-d)*f*f+(-a+3*b-3*c+d)*f*f*f);}
-    samples.push(pt);}
-  trackLen=0;for(let i=0;i<N;i++){const a=samples[i],b=samples[(i+1)%N];
-    trackLen+=Math.hypot(b[0]-a[0],b[1]-a[1]);}
-}
-function trackAt(s,lat){ // returns pos + heading
-  const N=samples.length,u=((s%trackLen)+trackLen)%trackLen/trackLen*N,i=Math.floor(u)%N,f=u-Math.floor(u);
-  const a=samples[i],b=samples[(i+1)%N],c=samples[(i+2)%N];
-  const x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;
-  let dx=c[0]-a[0],dz=c[1]-a[1];const m=Math.hypot(dx,dz);dx/=m;dz/=m;
-  return{x:x-dz*lat,z:z+dx*lat,dx,dz,heading:Math.atan2(dx,dz)};
-}
-/* ============ WEBGL — low-poly textured, one motivated sun ============ */
-const cv=document.getElementById("gl"),gl=cv.getContext("webgl",{antialias:true});
-const VS=`attribute vec3 p;attribute vec3 n;attribute vec2 uv;attribute vec3 c;
-uniform mat4 mvp;uniform mat4 model;varying vec3 N;varying vec2 UV;varying vec3 C;varying float D;
-void main(){vec4 w=model*vec4(p,1.0);gl_Position=mvp*vec4(p,1.0);N=mat3(model)*n;UV=uv;C=c;D=gl_Position.w;}`;
-const FS=`precision mediump float;varying vec3 N;varying vec2 UV;varying vec3 C;varying float D;
-uniform sampler2D tex;uniform vec3 fog;void main(){
-vec3 L=normalize(vec3(-0.55,0.8,0.35));float dif=max(dot(normalize(N),L),0.0);
-vec3 col=C*texture2D(tex,UV).rgb*(0.38+0.72*dif);
-float f=smoothstep(90.0,260.0,D);gl_FragColor=vec4(mix(col,fog,f),1.0);}`;
-function shader(t,s){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);return h;}
-const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));
-gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
-gl.enable(gl.DEPTH_TEST);
-/* procedural texture atlas: 4 tiles — planks, road, checker, stripes */
-(function(){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
- x.fillStyle="#c98d4e";x.fillRect(0,0,128,128);x.strokeStyle="#8a5a2b";x.lineWidth=3;
- for(let i=0;i<=4;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(128,i*32);x.stroke();}
- x.fillStyle="#3d4a55";x.fillRect(128,0,128,128);x.fillStyle="#46545f";
- for(let i=0;i<300;i++)x.fillRect(128+Math.random()*126,Math.random()*126,2,2);
- x.fillStyle="#fff";x.fillRect(0,128,128,128);x.fillStyle="#14181c";
- for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2)x.fillRect(i*32,128+j*32,32,32);
- x.fillStyle="#ff5a3a";x.fillRect(128,128,128,128);x.fillStyle="#fff8e7";
- for(let i=0;i<4;i++)x.fillRect(128+i*32,128,16,128);
- const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
- gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);})();
-const TILE={plank:[0,0.5],road:[0.5,0.5],checker:[0,0],stripe:[0.5,0],plain:[0.64,0.1]};
-/* geometry builder: boxes + prisms, vertex colour × atlas */
-let verts=[];
-function quad(a,b,c,d,n,col,tile,us,vs){const [tu,tv]=TILE[tile];
- if(tile==="plain"){us=0.04;vs=0.04;}us=Math.min(us,0.98);vs=Math.min(vs,0.98);
- const uv=[[tu,tv],[tu+0.5*us,tv],[tu+0.5*us,tv+0.5*vs],[tu,tv+0.5*vs]];
- const rgb=[((col>>16)&255)/255,((col>>8)&255)/255,(col&255)/255];
- [a,b,c,a,c,d].forEach((p,i)=>{const u=uv[[0,1,2,0,2,3][i]];
-  verts.push(p[0],p[1],p[2],n[0],n[1],n[2],u[0],u[1],rgb[0],rgb[1],rgb[2]);});}
-function box(cx,cy,cz,w,h,d,col,tile="plain",ry=0){
- const c=Math.cos(ry),s=Math.sin(ry),P=(x,y,z)=>[cx+x*c+z*s,cy+y,cz-x*s+z*c];
- const x=w/2,y=h/2,z=d/2;
- quad(P(-x,y,-z),P(x,y,-z),P(x,y,z),P(-x,y,z),[0,1,0],col,tile,w/3,d/3);
- quad(P(-x,-y,z),P(x,-y,z),P(x,-y,-z),P(-x,-y,-z),[0,-1,0],col,tile,1,1);
- quad(P(-x,-y,z),P(-x,y,z),P(x,y,z),P(x,-y,z),[s,0,c],col,tile,w/3,h/3);
- quad(P(x,-y,-z),P(x,y,-z),P(-x,y,-z),P(-x,-y,-z),[-s,0,-c],col,tile,w/3,h/3);
- quad(P(x,-y,z),P(x,y,z),P(x,y,-z),P(x,-y,-z),[c,0,-s],col,tile,d/3,h/3);
- quad(P(-x,-y,-z),P(-x,y,-z),P(-x,y,z),P(-x,-y,z),[-c,0,s],col,tile,d/3,h/3);}
-function cone(cx,cy,cz,r,h,col,seg=7){for(let i=0;i<seg;i++){const a=i/seg*6.283,b=(i+1)/seg*6.283;
- quad([cx+Math.cos(a)*r,cy,cz+Math.sin(a)*r],[cx+Math.cos(b)*r,cy,cz+Math.sin(b)*r],
- [cx,cy+h,cz],[cx,cy+h,cz],[Math.cos(a),0.5,Math.sin(a)],col,"plain",1,1);}}
-function upload(){const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
- gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
- const n=verts.length/11;verts=[];
- const loc={p:gl.getAttribLocation(prog,"p"),n:gl.getAttribLocation(prog,"n"),
-  uv:gl.getAttribLocation(prog,"uv"),c:gl.getAttribLocation(prog,"c")};
- gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,44,0);
- gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,44,12);
- gl.enableVertexAttribArray(loc.uv);gl.vertexAttribPointer(loc.uv,2,gl.FLOAT,false,44,24);
- gl.enableVertexAttribArray(loc.c);gl.vertexAttribPointer(loc.c,3,gl.FLOAT,false,44,32);
- return{buf,n};}
-/* matrix helpers */
-function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return[t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];}
-function mul(a,b){const o=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)
- for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o;}
-function look(e,c,up){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];const m=Math.hypot(...z);z=z.map(v=>v/m);
- let x=[up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]];const mx=Math.hypot(...x);x=x.map(v=>v/mx);
- const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
- return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,
-  -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];}
-function trs(x,y,z,ry=0,rz=0,rx=0){const cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz),
- cx=Math.cos(rx),sx=Math.sin(rx);
- const RY=[cy,0,-sy,0,0,1,0,0,sy,0,cy,0,0,0,0,1],RZ=[cz,sz,0,0,-sz,cz,0,0,0,0,1,0,0,0,0,1],
- RX=[1,0,0,0,0,cx,sx,0,0,-sx,cx,0,0,0,0,1];
- let m=mul(RY,mul(RZ,RX));m[12]=x;m[13]=y;m[14]=z;return m;}
-const IDENT=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
-let VP=IDENT;
-function draw(mesh,model){gl.uniformMatrix4fv(gl.getUniformLocation(prog,"mvp"),false,mul(VP,model));
- gl.uniformMatrix4fv(gl.getUniformLocation(prog,"model"),false,model);
- gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);
- const loc={p:gl.getAttribLocation(prog,"p"),n:gl.getAttribLocation(prog,"n"),
-  uv:gl.getAttribLocation(prog,"uv"),c:gl.getAttribLocation(prog,"c")};
- gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,44,12);
- gl.vertexAttribPointer(loc.uv,2,gl.FLOAT,false,44,24);gl.vertexAttribPointer(loc.c,3,gl.FLOAT,false,44,32);
- gl.drawArrays(gl.TRIANGLES,0,mesh.n);}
-/* ============ WORLD GEOMETRY ============ */
-let trackMesh=null,waterMesh=null,islandMesh=null;
-function buildWorld(){
-  verts=[];const N=samples.length,W=5.6;
-  for(let i=0;i<N;i+=2){const s0=i/N*trackLen,s1=(i+2)/N*trackLen;
-    const a=trackAt(s0,-W),b=trackAt(s0,W),c=trackAt(s1,W),d=trackAt(s1,-W);
-    const seg=(i/2)%2,finish=(s0<7);
-    quad([a.x,0,a.z],[b.x,0,b.z],[c.x,0,c.z],[d.x,0,d.z],[0,1,0],
-      finish?0xffffff:0x9fb4c0,finish?"checker":"road",3.7,0.45);
-    // edge rails: alternating red/white blocks — the slab rim you can slide off
-    for(const side of[-1,1]){const e0=trackAt(s0,side*(W+0.45)),e1=trackAt(s1,side*(W+0.45));
-      quad([e0.x,0.55,e0.z],[e1.x,0.55,e1.z],[e1.x,0,e1.z],[e0.x,0,e0.z],
-        [e0.dz*side,0,-e0.dx*side],seg?0xff5a3a:0xfff8e7,"plain",1,1);
-      quad([e0.x,0.55,e0.z],[trackAt(s0,side*W).x,0.55,trackAt(s0,side*W).z],
-        [trackAt(s1,side*W).x,0.55,trackAt(s1,side*W).z],[e1.x,0.55,e1.z],
-        [0,1,0],seg?0xff5a3a:0xfff8e7,"plain",1,1);}
-    // slab underside skirt — the floating deck has thickness, tilt reads on it
-    if(i%6===0)for(const side of[-1,1]){const e0=trackAt(s0,side*(W+0.45)),e1=trackAt(s0+3,side*(W+0.45));
-      quad([e0.x,0,e0.z],[e1.x,0,e1.z],[e1.x*0.95,-4.5,e1.z*0.95],[e0.x*0.95,-4.5,e0.z*0.95],
-        [e0.dz*side,0.2,-e0.dx*side],0x8a5a2b,"plank",2,2);}}
-  // harbour props: lighthouse, cranes, houses inside the loop
-  cone(0,0,0,7,4,0x37d67a,9);box(0,7,0,3.4,7,3.4,0xfff8e7,"plain");box(0,11.5,0,3.6,2,3.6,0xe63a2e,"plain");
-  cone(0,12.5,0,2.8,3.4,0x22303a,8);box(0,10.6,1.75,1.6,1.4,0.2,0xffd23a,"plain");
-  const rng=(seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;})(S.circuit*977+13);
-  for(let i=0;i<46;i++){const a=rng()*6.283,r=10+rng()*20,x=Math.cos(a)*r*1.1,z=Math.sin(a)*r;
-    if(i%3===0){cone(x,0,z,1.6+rng(),4.5+rng()*3,0x1e8a5a,7);box(x,0.7,z,0.5,1.4,0.5,0x6b4423);}
-    else{const h=2.4+rng()*3.4;box(x,h/2,z,3+rng()*2,h,3, [0xffb43a,0xff8c8c,0x8fe3ff,0xfff3c4][i%4],"plain",rng()*3);
-      cone(x,h,z,2.6,1.8,0xb33a1e,4);}}
-  for(let i=0;i<26;i++){const s=i/26*trackLen,p=trackAt(s,(i%2?1:-1)*(W+3.2));
-    box(p.x,2.2,p.z,0.28,4.4,0.28,0x22303a);box(p.x,4.6,p.z,0.8,0.55,0.8,i%2?0xffd23a:0xff5a3a);}
-  // finish gantry at s=0 — banner + twin towers, readable from the grid
-  const gL=trackAt(0,-W-1.4),gR=trackAt(0,W+1.4),gC=trackAt(0,0);
-  box(gL.x,5,gL.z,1.4,10,1.4,0xe63a2e,"plain",gC.heading);box(gR.x,5,gR.z,1.4,10,1.4,0x2e7de6,"plain",gC.heading);
-  box(gC.x,10.2,gC.z,15.5,2.2,0.7,0xffd23a,"checker",gC.heading);
-  box(gC.x,8.6,gC.z,15.5,1.0,0.6,0x22303a,"plain",gC.heading);
-  trackMesh=upload();
-  verts=[];quad([-420,-9,-420],[420,-9,-420],[420,-9,420],[-420,-9,420],[0,1,0],0x1a7fa8,"plain",60,60);
-  for(let i=0;i<70;i++){const a=i*2.4,r=210+(i%7)*30;cone(Math.cos(a)*r,-9,Math.sin(a)*r,13+(i%5)*5,10+(i%4)*6,0x4da88a,7);}
-  waterMesh=upload();
-}
-/* kart mesh: body, nose, wheels, driver, ballast mast with hanging anchor stack */
-function kartMesh(color,anchors,hero){
-  verts=[];
-  box(0,0.55,0,1.7,0.55,2.9,color,"plain");                 // hull
-  box(0,0.42,1.75,1.15,0.4,0.9,color,"plain");              // nose
-  box(0,0.95,-0.35,1.3,0.5,1.1,0x22303a,"plain");           // seat tub
-  box(0,1.35,-0.4,0.85,0.85,0.6,hero?0xffd23a:color,"plain"); // driver torso
-  box(0,2.05,-0.4,0.62,0.62,0.62,0xffc9a3,"plain");         // head
-  box(0,2.32,-0.4,0.7,0.34,0.7,hero?0xe63a2e:0x22303a,"plain"); // helmet cap
-  box(0,2.05,-0.05,0.56,0.2,0.1,0x22303a,"plain");          // visor
-  for(const sx of[-0.95,0.95])for(const sz of[1.05,-1.05]){
-    box(sx,0.42,sz,0.42,0.84,0.84,0x14181c,"plain");box(sx*1.02,0.42,sz,0.46,0.4,0.4,0xfff8e7,"plain");}
-  box(0,1.05,-1.62,1.9,0.16,0.55,color,"plain");            // rear wing
-  // ballast mast + anchor stack: THE concept object, grows with every pickup
-  box(0.62,2.3,-1.35,0.16,3.0,0.16,0x6b4423,"plank");
-  box(0.62,3.85,-1.35,1.3,0.15,0.15,0x6b4423,"plank");
-  anchors.forEach((kind,i)=>{const y=1.25+i*0.82,[nm]=ANCHOR_KINDS[kind];
-    const col=[0x3a4652,0xc9973a,0x5a6a7a,0xff8c8c,0x2e4a6a,0xffd23a][kind];
-    box(0.62,y,-1.35,0.22,1.0,0.24,col,"plain");              // shank
-    box(0.62,y+0.4,-1.35,1.05,0.2,0.2,col,"plain");         // crossbar
-    box(0.14,y-0.3,-1.35,0.34,0.5,0.16,col,"plain",0.5);  // flukes
-    box(1.1,y-0.3,-1.35,0.34,0.5,0.16,col,"plain",-0.5);
-    box(0.62,y-0.4,-1.35,1.35,0.22,0.22,col,"plain");});
-  if(hero)box(0.62,4.2,-1.35,0.95,0.55,0.08,0xe63a2e,"plain"); // hero pennant
-  return upload();
-}
-function anchorPickupMesh(kind){verts=[];const col=[0x3a4652,0xc9973a,0x5a6a7a,0xff8c8c,0x2e4a6a,0xffd23a][kind];
-  box(0,0,0,0.2,1.5,0.2,col);box(0,0.62,0,1.1,0.18,0.18,col);
-  box(-0.62,-0.5,0,0.42,0.66,0.2,col,"plain",0.5);box(0.62,-0.5,0,0.42,0.66,0.2,col,"plain",-0.5);
-  box(0,-0.66,0,1.5,0.2,0.2,col);cone(0,-1.5,0,0.85,0.7,0xffd23a,6);return upload();}
-const pickupMeshes=ANCHOR_KINDS.map((_,i)=>anchorPickupMesh(i));
-let heroMesh=null,rivalMeshes=[];
-function refreshKarts(){heroMesh=kartMesh(0xe63a2e,S.anchors,true);
-  rivalMeshes=S.rivals.map(r=>kartMesh(CREWS[r.crew][1],[r.crew%6],false));}
-/* ============ AUDIO — synth engine + harbour shanty, mute = gain 0 ============ */
-let AC=null,master=null,engineOsc=null;
-function audio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();
-  master=AC.createGain();master.gain.value=S.muted?0:0.5;master.connect(AC.destination);
-  engineOsc=AC.createOscillator();engineOsc.type="sawtooth";engineOsc.frequency.value=60;
-  const eg=AC.createGain();eg.gain.value=0.05;engineOsc.connect(eg);eg.connect(master);engineOsc.start();
-  const notes=[262,330,392,523,392,330,294,392];let step=0;
-  setInterval(()=>{if(!AC||S.muted)return;const o=AC.createOscillator(),g=AC.createGain();
-    o.type="triangle";o.frequency.value=notes[step++%notes.length];
-    g.gain.setValueAtTime(0.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.42);
-    o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+0.45);},460);}
-function clank(f){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type="square";
-  o.frequency.value=f;g.gain.setValueAtTime(0.12,AC.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.25);
-  o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+0.26);}
-/* ============ SIM ============ */
-const keys={};
-addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;audio();
-  if(e.key===" "){e.preventDefault();dumpAnchor();}
-  if(e.key.toLowerCase()==="l")toggleLedger();
-  if(e.key.toLowerCase()==="m"){S.muted=!S.muted;if(master)master.gain.value=S.muted?0:0.5;
-    flash(S.muted?"MUTED — gain 0":"SOUND ON");}
-  if(e.key.toLowerCase()==="r"&&S.finished)resetRace(S.circuit,S.weather,S.tiltMood),refreshKarts();});
-addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-function ballast(){return S.anchors.reduce((a,k)=>({kg:a.kg+ANCHOR_KINDS[k][1],
-  top:a.top+ANCHOR_KINDS[k][2],grip:a.grip+ANCHOR_KINDS[k][3],tilt:a.tilt+ANCHOR_KINDS[k][4]}),
-  {kg:0,top:104,grip:92,tilt:0});}
-function dumpAnchor(){if(!S.anchors.length||S.finished)return;const k=S.anchors.pop();
-  S.dumped++;S.chain.push("✦");S.tiltVel-=ANCHOR_KINDS[k][4]*1.6;S.heroV+=2.2;clank(180);
-  flash("DUMPED "+ANCHOR_KINDS[k][0]+" ⚓ — deck swings back!");refreshKarts();}
-function flash(m){S.msg=m;S.msgT=2.4;}
-let lastT=performance.now(),simFrozen=false;
-function step(dt){
-  if(S.screen!=="race"||S.finished)return;
-  const b=ballast(),wx=WEATHERS[S.weather],mood=TILTMOODS[S.tiltMood];
-  const drive=(keys.w||keys.arrowup)?1:0,brake=(keys.s||keys.arrowdown)?1:0;
-  const steer=((keys.a||keys.arrowleft)?-1:0)+((keys.d||keys.arrowright)?1:0);
-  S.steerVis+= (steer-S.steerVis)*Math.min(1,dt*7);
-  const topMS=b.top/3.6,offTrack=Math.abs(S.heroLat)>5.6;
-  S.heroV+=(drive?13:0)*dt-(brake?20:0)*dt-S.heroV*0.22*dt;
-  S.heroV=Math.max(0,Math.min(topMS*(offTrack?0.45:1),S.heroV));
-  // deck tilt: mood swell + your iron pulls it over; slide force is real
-  const target=Math.sin(S.time*6.283/mood[2])*mood[1]*0.55+b.tilt*1.15;
-  S.tiltVel+=(target-S.tilt)*dt*1.4;S.tiltVel*=Math.pow(0.4,dt);S.tilt+=S.tiltVel*dt*3;
-  S.tilt=Math.max(-30,Math.min(30,S.tilt));
-  const grip=(b.grip/100)*wx[1];
-  S.heroLat+=steer*dt*(4.5+9*grip)*(0.35+S.heroV/topMS);
-  S.heroLat+=Math.sin(S.tilt*Math.PI/180)*dt*5.5;          // slide to the low edge
-  S.heroLat+=wx[2]*dt*1.1;                                  // weather gust
-  S.heroLat=Math.max(-8.5,Math.min(8.5,S.heroLat));
-  const prevS=S.heroS;S.heroS+=S.heroV*dt;S.time+=dt;
-  if(prevS<trackLen&&S.heroS>=trackLen){S.heroS-=trackLen;S.lap++;
-    S.items.forEach(i=>i.taken=false);
-    if(S.lap>3)finishRace();else flash("LAP "+S.lap+" / 3 — deck at "+Math.round(S.tilt)+"°");}
-  for(const it of S.items){if(it.taken)continue;
-    let ds=Math.abs(it.s-S.heroS);ds=Math.min(ds,trackLen-ds);
-    if(ds<2.6&&Math.abs(it.lat-S.heroLat)<1.7){it.taken=true;S.picked++;
-      if(S.anchors.length<5){S.anchors.push(it.kind);S.chain.push("⚓");
-        flash("⚓ "+ANCHOR_KINDS[it.kind][0]+" aboard — +"+ANCHOR_KINDS[it.kind][1]+" kg, deck tips!");
-        clank(660);refreshKarts();}else flash("RACK FULL — dump one [SPACE]!");}}
-  for(const r of S.rivals){const crew=CREWS[r.crew];
-    const targetV=(21+crew[3]*5)*(1-Math.abs(Math.sin(S.time*0.3+r.phase))*0.08*crew[2]);
-    r.v+=(targetV-r.v)*dt*0.8;r.s+=r.v*dt;
-    r.lat=Math.sin(S.time*0.45+r.phase)*3.4+Math.sin(S.tilt*Math.PI/180)*2.2;
-    if(r.s>=trackLen){r.s-=trackLen;r.lap++;}}
-  if(engineOsc)engineOsc.frequency.value=55+S.heroV*4.2;
-  if(S.msgT>0)S.msgT-=dt;
-}
-function progress(){const mine=(S.lap-1)*trackLen+S.heroS;
-  return 1+S.rivals.filter(r=>(r.lap-1)*trackLen+r.s>mine).length;}
-function finishRace(){S.finished=true;S.place=progress();
-  if(S.place<=3)medalsWon=Math.min(MEDALS_TOTAL,medalsWon+1);
-  flash("FINISH — P"+S.place+" of 8");clank(880);showEnd();}
-/* ============ RENDER — same volumetric deck reused race + end ============ */
-function render(){
-  const wx=WEATHERS[S.weather],fog=[((wx[3]>>16)&255)/255,((wx[3]>>8)&255)/255,(wx[3]&255)/255];
-  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(fog[0],fog[1],fog[2],1);
-  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniform3fv(gl.getUniformLocation(prog,"fog"),fog);
-  const hero=trackAt(S.heroS,S.heroLat);
-  let eye,lookAt;
-  if(S.screen==="end"){eye=[hero.x-hero.dx*15+hero.dz*3,6.5,hero.z-hero.dz*15-hero.dx*3];const g=trackAt(S.heroS+18,0);lookAt=[g.x,2,g.z];}
-  else if(S.screen==="ledger"){const g=trackAt(S.heroS+40,0);eye=[g.x-g.dx*46,26,g.z-g.dz*46];lookAt=[g.x,0,g.z];}
-  else{eye=[hero.x-hero.dx*11+hero.dz*2.0,4.4,hero.z-hero.dz*11-hero.dx*2.0];
-    const ahead=trackAt(S.heroS+15,S.heroLat*0.4);lookAt=[ahead.x,1.7,ahead.z];}
-  VP=mul(persp(0.98,cv.width/cv.height,0.1,600),look(eye,lookAt,[0,1,0]));
-  draw(waterMesh,IDENT);                                   // sea stays level…
-  const ax=[hero.dx,0,hero.dz],ang=S.tilt*Math.PI/180*0.65,ca=Math.cos(ang),sa=Math.sin(ang),ia=1-ca;
-  const R=[ca+ax[0]*ax[0]*ia,ax[2]*sa,ax[2]*ax[0]*ia,0,-ax[2]*sa,ca,ax[0]*sa,0,
-    ax[2]*ax[0]*ia,-ax[0]*sa,ca+ax[2]*ax[2]*ia,0,0,0,0,1];
-  const deck=mul(trs(hero.x,0,hero.z),mul(R,trs(-hero.x,0,-hero.z)));
-  draw(trackMesh,deck);
-  const place=(mesh,s,lat,yaw,roll,y=0.05,sc=1)=>{const p=trackAt(s,lat);
-    const m=trs(p.x,y,p.z,p.heading+yaw,roll);m[0]*=sc;m[1]*=sc;m[2]*=sc;m[4]*=sc;m[5]*=sc;m[6]*=sc;m[8]*=sc;m[9]*=sc;m[10]*=sc;
-    draw(mesh,mul(deck,m));};
-  S.items.forEach(it=>{if(!it.taken)place(pickupMeshes[it.kind],it.s,it.lat,
-    performance.now()/700+it.bob,0,1.7+Math.sin(performance.now()/500+it.bob)*0.25);});
-  S.rivals.forEach(r=>place(rivalMeshes[S.rivals.indexOf(r)],r.s,r.lat,
-    Math.sin(S.time+r.phase)*0.08,Math.sin(S.tilt*Math.PI/180)*0.5,0.05,1.2));
-  place(heroMesh,S.heroS,S.heroLat,S.steerVis*0.22,S.steerVis*0.12+Math.sin(S.tilt*Math.PI/180)*0.4,0.05,1.22);
-}
-/* ============ HUD ============ */
-const $=id=>document.getElementById(id);
-const fmtT=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")+"."+Math.floor((t%1)*10);
-function hud(){
-  const b=ballast();
-  $("pos").textContent=progress()+" / 8";
-  $("lap").textContent="LAP "+Math.min(3,S.lap)+"/3";
-  $("circuit").textContent=CIRCUITS[S.circuit][0];
-  $("clock").textContent=fmtT(S.time);
-  $("speed").textContent=Math.round(S.heroV*3.6);
-  $("anchors").textContent=S.anchors.length+" "+"⚓".repeat(S.anchors.length);
-  $("kg").textContent=b.kg+" kg";$("top").textContent=b.top+" km/h";
-  $("grip").textContent=Math.round(b.grip)+"%";$("gripbar").style.width=b.grip+"%";
-  const nxt=S.items.filter(i=>!i.taken).map(i=>({i,d:(i.s-S.heroS+trackLen)%trackLen}))
-    .sort((a,c)=>a.d-c.d)[0];
-  $("nextitem").textContent=nxt?Math.round(nxt.d)+" m · "+ANCHOR_KINDS[nxt.i.kind][0]:"—";
-  $("tilt").textContent=Math.abs(Math.round(S.tilt))+"° to "+(S.tilt>=0?"port":"starboard");
-  $("tiltbar").style.width=Math.min(100,Math.abs(S.tilt)/30*100)+"%";
-  $("slide").textContent=Math.abs(Math.sin(S.tilt*Math.PI/180)).toFixed(2)+" g sideways";
-  const lead=S.rivals.slice().sort((a,c)=>((c.lap-a.lap)*trackLen+c.s-a.s))[0];
-  $("leader").textContent=CREWS[lead.crew][0].split(" ")[0]+" · "+
-    Math.max(0,Math.round((lead.lap-S.lap)*trackLen+lead.s-S.heroS))+" m";
-  $("tofinish").textContent=Math.round(trackLen-S.heroS)+" m ahead";
-  $("weather").textContent=WEATHERS[S.weather][0];
-  $("medals").textContent=medalsWon+" / "+MEDALS_TOTAL+" ★";
-  $("raceno").textContent=raceNo.toLocaleString("en-US")+" of "+TOTAL_RACES.toLocaleString("en-US");
-  const last=S.anchors[S.anchors.length-1];
-  document.querySelectorAll(".opt")[0].innerHTML="<b>A · KEEP "+S.anchors.length+" ⚓</b> — top "+Math.round(b.top)+
-    ", grip "+Math.round(b.grip)+"%, deck leaning "+Math.abs(Math.round(S.tilt))+"° and sliding";
-  document.querySelectorAll(".opt")[1].innerHTML=last!==undefined?
-    "<b>B · DUMP "+ANCHOR_KINDS[last][0]+" ⚓ [SPACE]</b> — top "+Math.round(b.top-ANCHOR_KINDS[last][2])+
-    ", grip "+Math.round(b.grip)+"→"+Math.round(b.grip-ANCHOR_KINDS[last][3])+"%, deck swings back "+ANCHOR_KINDS[last][4]+"°":
-    "<b>B · NO IRON ABOARD</b> — grab an anchor pickup to tip the deck";
-  $("bigmsg").textContent=S.msgT>0?S.msg:"";
-  $("strip").innerHTML="<b>2,304 races</b> · 12 circuits · 8 crews · 6 weathers · 4 tilt moods · "+
-    "6 anchor kinds · 36 medals · 3 laps · 8 karts on the grid · race "+
-    raceNo.toLocaleString("en-US")+" of 2,304";
-}
-function toggleLedger(){S.screen=S.screen==="ledger"?"race":"ledger";
-  $("ledger").style.display=S.screen==="ledger"?"block":"none";
-  if(S.screen==="ledger")showLedger();}
-function showLedger(){
-  const cells=CIRCUITS.map((c,i)=>`<div class="cell"><b>${i+1}. ${c[0]}</b><br>`+
-    `<em>${"★".repeat(i<5?3:i<8?2:i<10?1:0)}${"☆".repeat(3-(i<5?3:i<8?2:i<10?1:0))}</em> `+
-    `${c[1]} bends · par ${2+(i%3)}:${String(20+(i*7)%38).padStart(2,"0")}</div>`).join("");
-  $("ledger").innerHTML=`<h2>THE HARBOR LEDGER</h2>
-  <div class="sub">Race ${raceNo.toLocaleString("en-US")} of 2,304 · medals ${medalsWon} / 36 ★ · `+
-  `every anchor aboard tips the deck — count the iron, then choose.</div>
-  <div class="grid">${cells}</div><div class="cols">
-  <div><h3>8 RIVAL CREWS</h3><ul>${CREWS.map(c=>`<li>${c[0]} <em>nerve ${Math.round(c[2]*100)}</em></li>`).join("")}</ul></div>
-  <div><h3>6 ANCHOR KINDS</h3><ul>${ANCHOR_KINDS.map(a=>`<li>⚓ ${a[0]} <em>${a[1]} kg · top +${a[2]} · grip ${a[3]}%</em></li>`).join("")}</ul></div>
-  <div><h3>WEATHER × TILT</h3><ul>${WEATHERS.map(w=>`<li>${w[0]} <em>grip ${Math.round(w[1]*100)}%</em></li>`).join("")}
-  ${TILTMOODS.map(t=>`<li>${t[0]} <em>±${t[1]}° swell</em></li>`).join("")}</ul></div></div>
-  <p style="margin-top:10px"><button onclick="toggleLedger()">BACK TO THE RACE [L]</button></p>`;
-}
-function showEnd(){S.screen="end";$("endcard").style.display="block";
-  const stars=S.time<=S.par?3:S.time<=S.par*1.15?2:1;
-  $("endcard").innerHTML=`<h2>🏁 P${S.place} OF 8 — ${CIRCUITS[S.circuit][0]}</h2>
-  <div class="sub">You crossed the finish first${S.place===1?"":"-ish"} with ${S.anchors.length} anchors `+
-  `still aboard and the deck leaning ${Math.abs(Math.round(S.tilt))}°. Cup ${Math.min(12,5)} of 12 circuits.</div>
-  <div class="row"><span>Race time</span><em>${fmtT(S.time)} · par ${fmtT(S.par)}</em></div>
-  <div class="row"><span>Stars</span><em>${"★".repeat(stars)}${"☆".repeat(3-stars)}</em></div>
-  <div class="row"><span>Medals</span><em>${medalsWon} / 36 ★</em></div>
-  <div class="row"><span>Race</span><em>${raceNo.toLocaleString("en-US")} of 2,304</em></div>
-  <h3 style="margin-top:10px">YOUR IRON, IN ORDER — ⚓ kept · ✦ dumped</h3>
-  <div class="chain">${S.chain.join(" ")||"⚓"}</div>
-  <div class="tally">picked ${S.picked} ${"│".repeat(Math.min(14,S.picked))} · dumped ${S.dumped} ${"│".repeat(Math.min(14,S.dumped))}</div>
-  <p style="margin-top:12px"><button onclick="location.reload()">NEXT RACE</button>
-  <button onclick="toggleLedger()">HARBOR LEDGER [L]</button></p>`;
-}
-/* ============ SHOT STAGING (?shot=1..4) + BOOT ============ */
-function stage(n){
-  resetRace(0,0,1);buildWorld();
-  if(n===1){S.lap=2;S.heroS=trackLen-72;S.heroLat=-1.6;S.heroV=28.9;S.time=107.2;
-    S.anchors=[0,1,4];S.tilt=14;S.chain=["⚓","⚓","✦","⚓"];S.picked=4;S.dumped=1;
-    S.rivals.forEach((r,i)=>{r.lap=2;r.s=S.heroS+[13,26,-9,-20,40,-32,54][i];r.lat=[2.6,-2.8,3.4,-3.6,0.4,1.8,-0.6][i];});
-    S.items[0]={s:S.heroS+9,lat:3.6,kind:0,taken:false,bob:0};flash("LAP 2/3 — GANTRY AHEAD");}
-  if(n===2){S.lap=3;S.heroS=trackLen*0.42;S.heroLat=4.6;S.heroV=31;S.time=151.6;
-    S.anchors=[2,4,5,0];S.tilt=23;S.chain=["⚓","⚓","✦","⚓","⚓"];S.picked=6;S.dumped=2;
-    S.rivals.forEach((r,i)=>{r.lap=3;r.s=S.heroS+[11,24,-8,-19,38,-31,-44][i];r.lat=[3.6,1.2,4.2,-2.5,-0.5,2.2,-3.8][i];});
-    $("left").classList.add("hidden");$("right").classList.add("hidden");$("keys").classList.add("hidden");
-    flash("FINAL LAP — 23° SLIDE!");}
-  if(n===3){S.lap=2;S.heroS=trackLen*0.3;S.heroV=0;S.time=107.2;S.anchors=[0,1,4];S.tilt=9;
-    S.screen="ledger";$("ledger").style.display="block";showLedger();
-    $("left").classList.add("hidden");$("right").classList.add("hidden");$("keys").classList.add("hidden");}
-  if(n===4){S.lap=3;S.heroS=trackLen-14;S.heroLat=-0.8;S.heroV=30;S.time=161.4;
-    S.anchors=[5,1];S.tilt=11;S.chain=["⚓","⚓","✦","⚓","✦","⚓","⚓"];S.picked=7;S.dumped=3;
-    S.rivals.forEach((r,i)=>{r.lap=3;r.s=S.heroS-14-i*12;r.lat=[2.8,-3,0.6,3.4,-1.4,1.6,-3.6][i];});
-    S.place=1;S.finished=true;showEnd();
-    $("left").classList.add("hidden");$("right").classList.add("hidden");$("keys").classList.add("hidden");}
-  refreshKarts();simFrozen=true;
-}
-const shot=new URLSearchParams(location.search).get("shot");
-resetRace(0,0,1);buildWorld();refreshKarts();
-if(shot)stage(+shot);
-if(new URLSearchParams(location.search).get("auto")){keys.w=true;
- for(let i=0;i<5400;i++){const nx=S.items.filter(x=>!x.taken).sort((a,b)=>((a.s-S.heroS+trackLen)%trackLen)-((b.s-S.heroS+trackLen)%trackLen))[0];
-  const tgt=nx?nx.lat:0;keys.a=S.heroLat>tgt+0.4;keys.d=S.heroLat<tgt-0.4;
-  if(i===1200)dumpAnchor();step(1/60);}
- document.title="AUTO lap="+S.lap+" pos="+progress()+" anchors="+S.anchors.length+
-  " picked="+S.picked+" dumped="+S.dumped+" tilt="+S.tilt.toFixed(1)+" finished="+S.finished+" place="+S.place;}
-function frame(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
-  if(!simFrozen)step(dt);render();hud();requestAnimationFrame(frame);}
-requestAnimationFrame(frame);
-</script></body></html>
+<script src="src/00-boot-error-guard.js"></script>
+<script src="src/01-data-depth-axes.js"></script>
+<script src="src/02-track-spline.js"></script>
+<script src="src/10-renderer-gl.js"></script>
+<script src="src/20-textures-atlas.js"></script>
+<script src="src/21-ledger-texture.js"></script>
+<script src="src/22-board-lettering.js"></script>
+<script src="src/30-geometry-primitives.js"></script>
+<script src="src/31-geometry-sculpted.js"></script>
+<script src="src/32-renderer-draw.js"></script>
+<script src="src/40-world-track-deck.js"></script>
+<script src="src/41-world-harbour-town.js"></script>
+<script src="src/42-world-harbour-density.js"></script>
+<script src="src/43-world-sea-islets.js"></script>
+<script src="src/44-world-sky-clouds.js"></script>
+<script src="src/46-world-biome-cutgates.js"></script>
+<script src="src/47-world-biome-water.js"></script>
+<script src="src/48-world-landmarks-charttable.js"></script>
+<script src="src/49-world-ledgerboard-geography.js"></script>
+<script src="src/53-world-handbuilt-shoreworks.js"></script>
+<script src="src/54-world-authored-base.js"></script>
+<script src="src/55-world-authored-town.js"></script>
+<script src="src/56-world-authored-terraces.js"></script>
+<script src="src/57-world-authored-sea.js"></script>
+<script src="src/45-world-build.js"></script>
+<script src="src/50-anchor-shape.js"></script>
+<script src="src/51-kart-driver.js"></script>
+<script src="src/52-pickups-spray.js"></script>
+<script src="src/60-audio-synth.js"></script>
+<script src="src/70-sim-race.js"></script>
+<script src="src/80-render-cameras.js"></script>
+<script src="src/81-hud-panels.js"></script>
+<script src="src/82-hud-ledger-end.js"></script>
+<script src="src/90-shots-staging.js"></script>
+<script src="src/91-boot-auto-probe.js"></script>
+<script src="src/92-touch-fit-start.js"></script>
+</body></html>
